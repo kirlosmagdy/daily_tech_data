@@ -1,10 +1,5 @@
 [
   {
-    "metric_date": "2026-10-29T00:00:00",
-    "topic": "ai_and_ml",
-    "item_count": 1
-  },
-  {
     "metric_date": "2026-10-30T00:00:00",
     "topic": "ai_and_ml",
     "item_count": 6
@@ -712,7 +707,7 @@
   {
     "metric_date": "2026-11-26T00:00:00",
     "topic": "ai_and_ml",
-    "item_count": 38
+    "item_count": 33
   },
   {
     "metric_date": "2026-11-26T00:00:00",
@@ -737,22 +732,22 @@
   {
     "metric_date": "2026-11-26T00:00:00",
     "topic": "open_source",
-    "item_count": 14
+    "item_count": 13
   },
   {
     "metric_date": "2026-11-26T00:00:00",
     "topic": "programming_and_devtools",
-    "item_count": 29
+    "item_count": 27
   },
   {
     "metric_date": "2026-11-26T00:00:00",
     "topic": "security",
-    "item_count": 6
+    "item_count": 5
   },
   {
     "metric_date": "2026-11-27T00:00:00",
     "topic": "ai_and_ml",
-    "item_count": 34
+    "item_count": 24
   },
   {
     "metric_date": "2026-11-27T00:00:00",
@@ -762,7 +757,7 @@
   {
     "metric_date": "2026-11-27T00:00:00",
     "topic": "cloud",
-    "item_count": 7
+    "item_count": 3
   },
   {
     "metric_date": "2026-11-27T00:00:00",
@@ -772,56 +767,91 @@
   {
     "metric_date": "2026-11-27T00:00:00",
     "topic": "databases_and_warehouses",
-    "item_count": 7
+    "item_count": 5
   },
   {
     "metric_date": "2026-11-27T00:00:00",
     "topic": "open_source",
-    "item_count": 21
+    "item_count": 15
   },
   {
     "metric_date": "2026-11-27T00:00:00",
     "topic": "programming_and_devtools",
-    "item_count": 47
+    "item_count": 31
   },
   {
     "metric_date": "2026-11-27T00:00:00",
     "topic": "security",
-    "item_count": 22
+    "item_count": 4
   },
   {
     "metric_date": "2026-11-28T00:00:00",
     "topic": "ai_and_ml",
-    "item_count": 20
-  },
-  {
-    "metric_date": "2026-11-28T00:00:00",
-    "topic": "cloud",
-    "item_count": 11
-  },
-  {
-    "metric_date": "2026-11-28T00:00:00",
-    "topic": "data_engineering",
-    "item_count": 3
-  },
-  {
-    "metric_date": "2026-11-28T00:00:00",
-    "topic": "databases_and_warehouses",
-    "item_count": 7
-  },
-  {
-    "metric_date": "2026-11-28T00:00:00",
-    "topic": "open_source",
     "item_count": 9
   },
   {
     "metric_date": "2026-11-28T00:00:00",
+    "topic": "cloud",
+    "item_count": 1
+  },
+  {
+    "metric_date": "2026-11-28T00:00:00",
+    "topic": "data_engineering",
+    "item_count": 1
+  },
+  {
+    "metric_date": "2026-11-28T00:00:00",
+    "topic": "databases_and_warehouses",
+    "item_count": 3
+  },
+  {
+    "metric_date": "2026-11-28T00:00:00",
+    "topic": "open_source",
+    "item_count": 5
+  },
+  {
+    "metric_date": "2026-11-28T00:00:00",
     "topic": "programming_and_devtools",
-    "item_count": 32
+    "item_count": 11
   },
   {
     "metric_date": "2026-11-28T00:00:00",
     "topic": "security",
-    "item_count": 14
+    "item_count": 2
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "ai_and_ml",
+    "item_count": 26
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "cloud",
+    "item_count": 10
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "data_engineering",
+    "item_count": 3
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "databases_and_warehouses",
+    "item_count": 9
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "open_source",
+    "item_count": 2
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "programming_and_devtools",
+    "item_count": 26
+  },
+  {
+    "metric_date": "2026-11-29T00:00:00",
+    "topic": "security",
+    "item_count": 13
   }
 ]

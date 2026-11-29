@@ -3,22 +3,22 @@
     "source": "daily_dev",
     "tier": "tier_3",
     "trust_weight": 0.6,
-    "item_count": 37,
-    "last_success_at": "2026-11-28T15:51:50.258132+00:00",
+    "item_count": 26,
+    "last_success_at": "2026-11-29T16:42:41.688987+00:00",
     "status": "ok",
     "last_run_status": "ok",
-    "last_run_count": 56,
+    "last_run_count": 33,
     "last_run_error": null
   },
   {
     "source": "devbytes",
     "tier": "tier_3",
     "trust_weight": 0.6,
-    "item_count": 17,
-    "last_success_at": "2026-11-28T15:52:45.498213+00:00",
-    "status": "ok",
-    "last_run_status": "ok",
-    "last_run_count": 40,
+    "item_count": 0,
+    "last_success_at": "NaT",
+    "status": "skipped",
+    "last_run_status": "skipped",
+    "last_run_count": 0,
     "last_run_error": null
   },
   {
@@ -26,10 +26,10 @@
     "tier": "tier_3",
     "trust_weight": 0.6,
     "item_count": 53,
-    "last_success_at": "2026-11-28T15:51:46.630375+00:00",
+    "last_success_at": "2026-11-29T16:42:37.830516+00:00",
     "status": "ok",
     "last_run_status": "ok",
-    "last_run_count": 73,
+    "last_run_count": 80,
     "last_run_error": null
   }
 ]

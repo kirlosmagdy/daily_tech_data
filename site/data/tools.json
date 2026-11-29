@@ -1,38 +1,45 @@
 [
   {
     "tool": "PostgreSQL",
-    "mentions_last_7d": 17,
-    "mentions_prev_7d": 17,
-    "mentions_delta": 0,
-    "avg_sentiment_7d": 0.1539
-  },
-  {
-    "tool": "DuckDB",
-    "mentions_last_7d": 7,
-    "mentions_prev_7d": 4,
-    "mentions_delta": 3,
-    "avg_sentiment_7d": -0.0961
+    "mentions_last_7d": 14,
+    "mentions_prev_7d": 20,
+    "mentions_delta": -6,
+    "avg_sentiment_7d": 0.1406
   },
   {
     "tool": "Docker",
-    "mentions_last_7d": 5,
-    "mentions_prev_7d": 7,
-    "mentions_delta": -2,
-    "avg_sentiment_7d": 0.244
+    "mentions_last_7d": 9,
+    "mentions_prev_7d": 6,
+    "mentions_delta": 3,
+    "avg_sentiment_7d": 0.1426
+  },
+  {
+    "tool": "DuckDB",
+    "mentions_last_7d": 6,
+    "mentions_prev_7d": 4,
+    "mentions_delta": 2,
+    "avg_sentiment_7d": -0.0992
   },
   {
     "tool": "Snowflake",
-    "mentions_last_7d": 4,
+    "mentions_last_7d": 6,
     "mentions_prev_7d": 5,
-    "mentions_delta": -1,
-    "avg_sentiment_7d": 0.2093
+    "mentions_delta": 1,
+    "avg_sentiment_7d": 0.0653
   },
   {
     "tool": "Kubernetes",
     "mentions_last_7d": 4,
     "mentions_prev_7d": 8,
     "mentions_delta": -4,
-    "avg_sentiment_7d": 0.032
+    "avg_sentiment_7d": 0.1317
+  },
+  {
+    "tool": "Databricks",
+    "mentions_last_7d": 4,
+    "mentions_prev_7d": 13,
+    "mentions_delta": -9,
+    "avg_sentiment_7d": -0.256
   },
   {
     "tool": "PyTorch",
@@ -56,11 +63,11 @@
     "avg_sentiment_7d": 0.2078
   },
   {
-    "tool": "Spark",
+    "tool": "Airflow",
     "mentions_last_7d": 2,
-    "mentions_prev_7d": 5,
-    "mentions_delta": -3,
-    "avg_sentiment_7d": -0.0514
+    "mentions_prev_7d": 3,
+    "mentions_delta": -1,
+    "avg_sentiment_7d": -0.2732
   },
   {
     "tool": "Iceberg",
@@ -68,13 +75,6 @@
     "mentions_prev_7d": 7,
     "mentions_delta": -5,
     "avg_sentiment_7d": -0.3066
-  },
-  {
-    "tool": "Databricks",
-    "mentions_last_7d": 2,
-    "mentions_prev_7d": 13,
-    "mentions_delta": -11,
-    "avg_sentiment_7d": 0.0
   },
   {
     "tool": "Trino",
@@ -91,27 +91,6 @@
     "avg_sentiment_7d": 0.1486
   },
   {
-    "tool": "ClickHouse",
-    "mentions_last_7d": 1,
-    "mentions_prev_7d": 1,
-    "mentions_delta": 0,
-    "avg_sentiment_7d": 0.4199
-  },
-  {
-    "tool": "Terraform",
-    "mentions_last_7d": 1,
-    "mentions_prev_7d": 1,
-    "mentions_delta": 0,
-    "avg_sentiment_7d": 0.0
-  },
-  {
-    "tool": "Polars",
-    "mentions_last_7d": 1,
-    "mentions_prev_7d": 1,
-    "mentions_delta": 0,
-    "avg_sentiment_7d": -0.0772
-  },
-  {
     "tool": "vLLM",
     "mentions_last_7d": 1,
     "mentions_prev_7d": 1,
@@ -126,6 +105,13 @@
     "avg_sentiment_7d": 0.0
   },
   {
+    "tool": "ClickHouse",
+    "mentions_last_7d": 1,
+    "mentions_prev_7d": 1,
+    "mentions_delta": 0,
+    "avg_sentiment_7d": 0.4199
+  },
+  {
     "tool": "dbt",
     "mentions_last_7d": 1,
     "mentions_prev_7d": 2,
@@ -133,21 +119,21 @@
     "avg_sentiment_7d": -0.2732
   },
   {
-    "tool": "Airflow",
+    "tool": "Spark",
     "mentions_last_7d": 1,
-    "mentions_prev_7d": 3,
-    "mentions_delta": -2,
-    "avg_sentiment_7d": -0.2732
+    "mentions_prev_7d": 5,
+    "mentions_delta": -4,
+    "avg_sentiment_7d": -0.1027
   },
   {
-    "tool": "Flink",
+    "tool": "LangChain",
     "mentions_last_7d": 0,
     "mentions_prev_7d": 1,
     "mentions_delta": -1,
     "avg_sentiment_7d": null
   },
   {
-    "tool": "LangChain",
+    "tool": "Polars",
     "mentions_last_7d": 0,
     "mentions_prev_7d": 1,
     "mentions_delta": -1,
@@ -158,6 +144,20 @@
     "mentions_last_7d": 0,
     "mentions_prev_7d": 1,
     "mentions_delta": -1,
+    "avg_sentiment_7d": null
+  },
+  {
+    "tool": "Flink",
+    "mentions_last_7d": 0,
+    "mentions_prev_7d": 1,
+    "mentions_delta": -1,
+    "avg_sentiment_7d": null
+  },
+  {
+    "tool": "Terraform",
+    "mentions_last_7d": 0,
+    "mentions_prev_7d": 2,
+    "mentions_delta": -2,
     "avg_sentiment_7d": null
   },
   {
