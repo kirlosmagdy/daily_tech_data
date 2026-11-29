@@ -16,7 +16,6 @@ SOURCE_DEFAULT_TOPIC = {
     "lobsters": "programming_and_devtools",
     "devto": "programming_and_devtools",
     "rss": "data_engineering",
-    "dailydev": "programming_and_devtools",
 }
 
 RELEVANCE_FILTER_SOURCES = {"hackernews", "medium", "daily_dev", "devbytes", "x", "reddit"}

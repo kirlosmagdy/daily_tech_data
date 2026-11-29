@@ -11,6 +11,7 @@ __pycache__/
 
 # Data & DuckDB (only data/history/ and site/data/ are committed)
 data/raw/
+data/new_items.json
 *.duckdb
 *.duckdb.wal
 

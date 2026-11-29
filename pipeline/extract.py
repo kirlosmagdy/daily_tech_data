@@ -1,12 +1,12 @@
 import json
 import time
-from connectors import arxiv, daily_dev, devbytes, devto, github, hackernews, hf_papers, lobsters, medium, rss, x
+from connectors import arxiv, dailydev, devbytes, devto, github, hackernews, hf_papers, lobsters, medium, rss, x
 from connectors.common import make_result, now_utc, save_raw
 from pipeline.config import ROOT_DIR, load_config
 
 CONNECTORS = {
     "medium": medium.extract,
-    "daily_dev": daily_dev.extract,
+    "dailydev": dailydev.extract,
     "devbytes": devbytes.extract,
     "x": x.extract,
     "hackernews": hackernews.extract,

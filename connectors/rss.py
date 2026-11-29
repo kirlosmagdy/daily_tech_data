@@ -23,28 +23,34 @@ def run_feeds(feeds: list[tuple[str, str]], source_name: str, cfg: dict, allow_f
 
     for i, (name, url) in enumerate(feeds):
         try:
-            resp = fetch_response(url, timeout=20 if source_name == "medium" else 30, delay=0.5 if (source_name == "medium" and i > 0) else (0.4 if i > 0 else 0.0), stop_on_status=(403, 429) if source_name == "medium" else ())
-            if source_name == "medium" and resp.status_code in (403, 429):
+            resp = fetch_response(
+                url,
+                timeout=20,
+                delay=0.5 if i > 0 else 0.0,
+                stop_on_status=(403, 429),
+            )
+            if resp.status_code in (403, 429):
                 degraded = True
                 errors.append(f"{name}: HTTP {resp.status_code}")
                 break
             parsed = feedparser.parse(resp.content)
             for idx, entry in enumerate(parsed.entries):
-                link = (entry.get("link") or "").split("?")[0] if source_name == "medium" else entry.get("link")
+                link = (entry.get("link") or "").split("?")[0]
                 if not link or link in seen:
                     continue
                 dt = _entry_dt(entry)
                 if not dt:
                     continue
+                summary = (entry.get("summary") or entry.get("description") or "")[:300]
                 record = {
                     "feed_name": name,
                     "feed_url": url,
                     "id": entry.get("id") or link,
-                    "title": (entry.get("title") or "").strip() if source_name == "medium" else entry.get("title", ""),
+                    "title": (entry.get("title") or "").strip(),
                     "link": link,
-                    "summary": (entry.get("summary") or entry.get("description") or "")[:300 if source_name == "medium" else 1000],
-                    "snippet": (entry.get("summary") or entry.get("description") or "")[:300],
-                    "author": (entry.get("author") or name).strip() if source_name == "medium" else entry.get("author", name),
+                    "summary": summary,
+                    "snippet": summary,
+                    "author": (entry.get("author") or name).strip(),
                     "published_at": dt.isoformat(),
                     "tags": [t.get("term", "") for t in entry.get("tags", []) if t.get("term")],
                 }

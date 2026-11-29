@@ -15,6 +15,7 @@ models:
         data_tests:
           - not_null
           - accepted_values:
+              # dailydev kept because old rows stay in the 90-day history.
               values: ["medium", "daily_dev", "devbytes", "dailydev", "hackernews", "devto", "lobsters", "rss", "github", "arxiv", "hf_papers", "bluesky", "x", "reddit"]
       - name: tier
         description: "Trust tier category assigned to the source."
@@ -45,6 +46,7 @@ models:
         description: "Primary source identifier."
         data_tests:
           - accepted_values:
+              # dailydev kept because old rows stay in the 90-day history.
               values: ["medium", "daily_dev", "devbytes", "dailydev", "hackernews", "devto", "lobsters", "rss", "github", "arxiv", "hf_papers", "bluesky", "x", "reddit"]
       - name: tier
         description: "Trust tier label (tier_1, tier_2, tier_3)."
@@ -63,7 +65,7 @@ models:
           - not_null
 
   - name: gold_today_feed
-    description: "Top 100 ranked items from the last 36 hours for the Today page."
+    description: "Up to 300 newest items of the last 7 days."
     columns:
       - name: canonical_url
         description: "Normalized unique URL."

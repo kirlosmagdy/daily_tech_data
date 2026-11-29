@@ -173,7 +173,7 @@ export default function FeedClient({ items, sources, meta }) {
             })}
           </div>
         </div>
-        <p className={`updated ${isStale ? "updated-stale" : ""}`}>
+        <p className={`updated ${isStale ? "updated-stale" : ""}`} suppressHydrationWarning>
           Last updated: {formatUpdated(meta.generated_at)}
           {isStale ? " (stale)" : ""} &middot; {filtered.length} items
         </p>
@@ -280,14 +280,17 @@ export default function FeedClient({ items, sources, meta }) {
 // Render a single article card with source badge, timestamp, snippet, topics, and cross-source note.
 function FeedCard({ item, showDate }) {
   const alsoOn = (item.mentioned_in_sources || []).filter((s) => s !== item.source);
+  const showTime = item.source !== "devbytes";
 
   return (
     <article className="card">
       <div className="card-meta">
         <span className={`src-badge src-${item.source}`}>{sourceLabel(item.source)}</span>
-        <time className="card-time" dateTime={item.published_at}>
-          {formatTime(item.published_at, showDate)}
-        </time>
+        {showTime && (
+          <time className="card-time" dateTime={item.published_at} suppressHydrationWarning>
+            {formatTime(item.published_at, showDate)}
+          </time>
+        )}
         {alsoOn.length > 0 && (
           <span className="also-on">also on {alsoOn.map(sourceLabel).join(", ")}</span>
         )}

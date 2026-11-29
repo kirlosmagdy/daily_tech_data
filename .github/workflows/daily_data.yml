@@ -2,8 +2,8 @@ name: Daily Tech Data Pipeline
 
 on:
   schedule:
-    # 08:00 UTC = 10:00 AM Cairo time (EET, UTC+2)
-    - cron: "0 8 * * *"
+    # 08:17 UTC = 10:17 AM Cairo time (EET, UTC+2)
+    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,8 +21,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python 3.11 with pip cache
         uses: actions/setup-python@v5
@@ -41,33 +39,32 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DAILY_DEV_TOKEN: ${{ secrets.DAILY_DEV_TOKEN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m pipeline.run
 
-      - name: Commit and push site data JSONs and trigger Vercel deploy
+      - name: Commit and push history and site data JSONs and trigger Vercel deploy
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           git config user.name "${{ github.repository_owner }}"
           git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
-          git add site/data/*.json
+          git add data/history/silver_items.parquet site/data/*.json
           if git diff --staged --quiet; then
-            echo "No site JSON changes to commit."
+            echo "No changes to commit."
           else
-            git commit -m "data: daily site JSON update $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push origin HEAD:main || (
-              git fetch origin main &&
-              git reset --soft origin/main &&
-              git add site/data/*.json &&
-              git commit -m "data: daily site JSON update $(date -u +'%Y-%m-%d %H:%M UTC')" &&
-              git push origin HEAD:main
-            )
+            git commit -m "data: daily history and site JSON update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main
+            git push origin HEAD:main
             CLEAN_HOOK_URL=$(echo "$VERCEL_DEPLOY_HOOK_URL" | tr -d '[:space:]')
             if [ -n "$CLEAN_HOOK_URL" ]; then
               curl -fsS -X POST "$CLEAN_HOOK_URL" > /dev/null || echo "Deploy hook warning (non-fatal)"
             fi
           fi
+
+      - name: Send Telegram notification
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m pipeline.notify
 
       - name: Send Telegram failure alert
         if: failure()

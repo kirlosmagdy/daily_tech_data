@@ -10,7 +10,7 @@ from pipeline.enrich import run_enrich
 from pipeline.export import run_export
 from pipeline.extract import run_extraction
 from pipeline.normalize import DUCKDB_PATH, SILVER_PARQUET_PATH, deduplicate_records, run_normalize
-from pipeline.notify import load_previous_urls, notify_run
+from pipeline.notify import load_previous_urls, write_run_new_items
 
 
 # Prune records older than retention_days from Parquet history and rebuild DuckDB from it.
@@ -49,7 +49,7 @@ def run_dbt_build() -> None:
         raise RuntimeError(f"dbt build failed with exit code {result.returncode}. Aborting export.")
 
 
-# Run the full pipeline end-to-end: rebuild history, extract, normalize, enrich, dbt build, export, and notify.
+# Run the full pipeline end-to-end: rebuild history, extract, normalize, enrich, dbt build, export, and write new items.
 def run_pipeline(skip_extract: bool = False) -> None:
     start = time.time()
     cfg = load_config()
@@ -87,9 +87,10 @@ def run_pipeline(skip_extract: bool = False) -> None:
     meta = run_export()
 
     try:
-        notify_run(prev_urls)
+        written = write_run_new_items(prev_urls)
+        print(f"    Wrote {len(written)} new items to data/new_items.json.")
     except Exception as exc:
-        logger.warning("[run] Notification step skipped due to error: %s", exc)
+        logger.warning("[run] New items export skipped due to error: %s", exc)
 
     elapsed = round(time.time() - start, 2)
     print(f"\n=== Pipeline Completed in {elapsed}s ===")
