@@ -2,8 +2,8 @@ name: Daily Tech Data Pipeline
 
 on:
   schedule:
-    # 03:17 UTC = 05:17 AM Cairo time (EET, UTC+2)
-    - cron: "17 3 * * *"
+    # 08:00 UTC = 10:00 AM Cairo time (EET, UTC+2)
+    - cron: "0 8 * * *"
   workflow_dispatch:
 
 permissions:
