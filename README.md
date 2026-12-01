@@ -7,7 +7,7 @@ An end-to-end automated data engineering pipeline and static analytics platform 
 - **Bronze Layer (`connectors/`, `pipeline/extract.py`):** Polite, rate-limited connectors for current active sources (`daily_dev`, `medium`, `devbytes`) writing raw daily JSON batches and `_run_report.json` to `data/raw/YYYY-MM-DD/`.
 - **Silver Layer (`pipeline/normalize.py`, `pipeline/enrich.py`):** HTML stripping, English language filtering, canonical URL normalization, cross-source deduplication, seed-driven topic/tool regex tagging, VADER sentiment scoring, and 90-day rolling Parquet persistence (`data/history/silver_items.parquet`).
 - **Gold Layer (`dbt_project/`):** Ephemeral DuckDB rebuild executing 1 staging view, 6 Gold analytical models, and schema/freshness tests via `dbt build`.
-- **Static Export & Frontend (`pipeline/export.py`, `site/`):** Compact JSON feeds exported to `site/data/` powering a static Next.js application deployed on Vercel (`https://site-kirolos3.vercel.app`).
+- **Static Export & Frontend (`pipeline/export.py`, `site/`):** Compact JSON feeds exported to `site/data/` powering a static Next.js application deployed on Vercel (`https://daily-tech-data.vercel.app`).
 
 ## Local Quickstart
 

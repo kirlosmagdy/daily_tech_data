@@ -8,7 +8,7 @@ from connectors.common import logger, now_utc
 from pipeline.config import ROOT_DIR
 
 TELEGRAM_MAX_LEN = 4096
-DEFAULT_SITE_URL = "https://site-kirolos3.vercel.app"
+DEFAULT_SITE_URL = "https://daily-tech-data.vercel.app"
 SITE_URL = os.getenv("SITE_URL", DEFAULT_SITE_URL).strip() or DEFAULT_SITE_URL
 NEW_ITEMS_PATH = ROOT_DIR / "data" / "new_items.json"
 

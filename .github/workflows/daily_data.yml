@@ -55,8 +55,14 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
             CLEAN_HOOK_URL=$(echo "$VERCEL_DEPLOY_HOOK_URL" | tr -d '[:space:]')
-            if [ -n "$CLEAN_HOOK_URL" ]; then
-              curl -fsS -X POST "$CLEAN_HOOK_URL" > /dev/null || echo "Deploy hook warning (non-fatal)"
+            if [ -z "$CLEAN_HOOK_URL" ]; then
+              echo "::warning::VERCEL_DEPLOY_HOOK_URL is empty; skipping deploy trigger."
+            else
+              HTTP_STATUS=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$CLEAN_HOOK_URL")
+              echo "Deploy hook HTTP status: $HTTP_STATUS"
+              if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then
+                echo "::warning::Deploy hook failed with HTTP $HTTP_STATUS"
+              fi
             fi
           fi
 

@@ -5,8 +5,7 @@ def test_no_new_items_message():
     items = [{"source": "medium", "title": "Old Post", "canonical_url": "https://example.com/1"}]
     msg = build_message(items, {"https://example.com/1"}, [{"source": "medium", "status": "ok", "count": 1}])
     assert "No new items." in msg
-    assert "https://site-kirolos3.vercel.app" in msg
-
+    assert "https://daily-tech-data.vercel.app" in msg
 
 def test_thirty_long_items_within_limit():
     items = [
