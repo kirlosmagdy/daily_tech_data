@@ -37,7 +37,7 @@ def parse_dt(value: str | None) -> datetime | None:
             return None
 
 
-# Perform an HTTP GET with timeout, retries, custom User-Agent, polite delay, and optional no-retry statuses.
+# Perform an HTTP GET with timeout, retries, custom User-Agent, and polite delay.
 def fetch_response(
     url: str,
     params: dict | None = None,
@@ -54,6 +54,9 @@ def fetch_response(
         try:
             resp = requests.get(url, params=params, headers=req_headers, timeout=timeout)
             if resp.status_code in stop_on_status:
+                return resp
+            # Fail fast on 4xx errors (except 429 Too Many Requests) without retrying.
+            if 400 <= resp.status_code < 500 and resp.status_code != 429:
                 return resp
             if resp.status_code in (429, 500, 502, 503, 504):
                 raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
@@ -89,3 +92,11 @@ def save_raw(result: dict, date_str: str | None = None) -> None:
         json.dump(result, f, indent=2, ensure_ascii=False)
     err_note = f" | error={result['error']}" if result.get("error") else ""
     print(f"[{result['source']}] status={result['status']} count={result['count']} duration={result['duration_s']}s -> {out_path.relative_to(ROOT_DIR)}{err_note}")
+
+
+# Ensure list columns are actual Python lists (handles pandas/numpy NaNs and strings).
+def ensure_list_columns(row: dict) -> dict:
+    for list_col in ("source_tags", "topics", "tools_mentioned", "mentioned_in_sources"):
+        val = row.get(list_col)
+        row[list_col] = list(val) if val is not None else []
+    return row

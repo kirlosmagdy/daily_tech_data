@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 import duckdb
 from langdetect import DetectorFactory, detect
 import pandas as pd
-from connectors.common import cutoff_utc, now_utc, parse_dt
+from connectors.common import cutoff_utc, now_utc, parse_dt, ensure_list_columns
 from pipeline.config import ROOT_DIR, load_config
 
 DetectorFactory.seed = 0
@@ -250,9 +250,7 @@ def store_silver(new_records: list[dict], retention_days: int = 90) -> int:
         try:
             old_df = pd.read_parquet(SILVER_PARQUET_PATH)
             for row in old_df.to_dict(orient="records"):
-                for list_col in ("source_tags", "topics", "tools_mentioned", "mentioned_in_sources"):
-                    val = row.get(list_col)
-                    row[list_col] = list(val) if val is not None else []
+                ensure_list_columns(row)
                 combined.append(row)
         except Exception:
             SILVER_PARQUET_PATH.unlink(missing_ok=True)

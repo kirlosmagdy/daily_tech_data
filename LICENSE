@@ -19,3 +19,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+---
+
+### Verification & Commit
+
+Run the full pipeline one last time to make sure the refactoring didn't break anything:
+
+```powershell
+# 1. Run the pipeline
+python -m pipeline.run
+
+# 2. Run tests
+pytest -q

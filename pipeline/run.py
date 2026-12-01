@@ -4,7 +4,7 @@ import sys
 import time
 import duckdb
 import pandas as pd
-from connectors.common import cutoff_utc, logger
+from connectors.common import cutoff_utc, logger, ensure_list_columns
 from pipeline.config import ROOT_DIR, load_config
 from pipeline.enrich import run_enrich
 from pipeline.export import run_export
@@ -22,9 +22,7 @@ def sync_history_and_rebuild_duckdb(retention_days: int = 90) -> int:
     df = pd.read_parquet(SILVER_PARQUET_PATH)
     records = []
     for row in df.to_dict(orient="records"):
-        for list_col in ("source_tags", "topics", "tools_mentioned", "mentioned_in_sources"):
-            val = row.get(list_col)
-            row[list_col] = list(val) if val is not None else []
+        ensure_list_columns(row)
         records.append(row)
 
     cutoff_iso = cutoff_utc(retention_days * 24).isoformat()

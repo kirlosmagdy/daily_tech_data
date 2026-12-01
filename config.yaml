@@ -19,6 +19,7 @@ ranking:
 
 thresholds:
   min_title_length: 10
+  relevance_filter_sources: ["medium", "daily_dev", "devbytes"]
   min_score:
     medium: 0
     daily_dev: 0

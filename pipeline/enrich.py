@@ -4,7 +4,8 @@ import re
 import duckdb
 import pandas as pd
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
-from pipeline.config import ROOT_DIR
+from connectors.common import ensure_list_columns
+from pipeline.config import ROOT_DIR, load_config
 from pipeline.normalize import DUCKDB_PATH, SILVER_PARQUET_PATH
 
 SEEDS_DIR = ROOT_DIR / "seeds"
@@ -17,8 +18,6 @@ SOURCE_DEFAULT_TOPIC = {
     "devto": "programming_and_devtools",
     "rss": "data_engineering",
 }
-
-RELEVANCE_FILTER_SOURCES = {"hackernews", "medium", "daily_dev", "devbytes", "x", "reddit"}
 
 
 # Load topic keyword regex patterns from seeds/topics.csv.
@@ -77,6 +76,9 @@ def run_enrich(sample_size: int = 30) -> None:
     if not SILVER_PARQUET_PATH.exists():
         raise FileNotFoundError("silver_items.parquet not found. Run 'python -m pipeline.normalize' first.")
 
+    cfg = load_config()
+    relevance_filter = cfg.get("thresholds", {}).get("relevance_filter_sources", [])
+    
     topic_rules = load_topics_seed()
     tool_rules = load_tools_seed()
     analyzer = SentimentIntensityAnalyzer()
@@ -88,9 +90,7 @@ def run_enrich(sample_size: int = 30) -> None:
     irrelevant_dropped = 0
 
     for rec in records:
-        for col in ("source_tags", "mentioned_in_sources"):
-            val = rec.get(col)
-            rec[col] = list(val) if val is not None else []
+        ensure_list_columns(rec)
 
         title = rec.get("title") or ""
         snippet = rec.get("snippet") or ""
@@ -98,8 +98,8 @@ def run_enrich(sample_size: int = 30) -> None:
 
         topics, tools = extract_topics_and_tools(title, snippet, tags, topic_rules, tool_rules)
 
-        # Relevance filter: drop HN and new-source items matching zero topic keywords.
-        if rec["source"] in RELEVANCE_FILTER_SOURCES and not topics:
+        # Relevance filter: drop items matching zero topic keywords for configured sources.
+        if rec["source"] in relevance_filter and not topics:
             irrelevant_dropped += 1
             continue
 

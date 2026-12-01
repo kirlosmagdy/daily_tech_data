@@ -67,12 +67,6 @@ def run_export() -> dict:
     with duckdb.connect(str(DUCKDB_PATH), read_only=True) as con:
         today_items = query_records(con, "SELECT * FROM gold_today_feed ORDER BY published_at DESC, rank_score DESC")
         all_ranked = query_records(con, "SELECT * FROM gold_ranked_items ORDER BY rank_score DESC")
-        trends_30d = query_records(
-            con,
-            "SELECT * FROM gold_daily_topic_counts WHERE metric_date >= CURRENT_DATE - INTERVAL 30 DAY ORDER BY metric_date ASC, topic ASC",
-        )
-        tools_trends = query_records(con, "SELECT * FROM gold_tool_trends ORDER BY mentions_last_7d DESC, mentions_delta DESC")
-        sentiment_weekly = query_records(con, "SELECT * FROM gold_weekly_tool_sentiment ORDER BY week_start DESC, mentions_count DESC")
         
         # Get the last successful run time for each source for the health report
         last_success_query = con.execute(
@@ -130,16 +124,13 @@ def run_export() -> dict:
         "today_count": len(today_items),
         "total_history_count": len(all_ranked),
         "topics_count": len(cfg["topics"]),
-        "tools_tracked_count": len(tools_trends),
         "ok_sources_count": sum(1 for s in sources_health if s["status"] == "ok"),
         "total_sources_count": len(sources_health),
     }
 
+    # Phase 5: Only export today, sources, and meta to stop daily repo churn
     sizes = {
         "today.json": write_json("today.json", today_items),
-        "trends.json": write_json("trends.json", trends_30d),
-        "tools.json": write_json("tools.json", tools_trends),
-        "sentiment.json": write_json("sentiment.json", sentiment_weekly),
         "sources.json": write_json("sources.json", sources_health),
         "meta.json": write_json("meta.json", meta),
     }
