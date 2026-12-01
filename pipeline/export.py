@@ -61,6 +61,9 @@ def run_export() -> dict:
     except Exception:
         pass
 
+    enabled_sources = {name for name, c in cfg["sources"].items() if c.get("enabled", False)}
+    max_per_source = cfg.get("project", {}).get("max_items_per_source", 15)
+
     with duckdb.connect(str(DUCKDB_PATH), read_only=True) as con:
         today_items = query_records(con, "SELECT * FROM gold_today_feed ORDER BY published_at DESC, rank_score DESC")
         all_ranked = query_records(con, "SELECT * FROM gold_ranked_items ORDER BY rank_score DESC")
@@ -70,20 +73,54 @@ def run_export() -> dict:
         )
         tools_trends = query_records(con, "SELECT * FROM gold_tool_trends ORDER BY mentions_last_7d DESC, mentions_delta DESC")
         sentiment_weekly = query_records(con, "SELECT * FROM gold_weekly_tool_sentiment ORDER BY week_start DESC, mentions_count DESC")
-        sources_health = query_records(con, "SELECT * FROM gold_source_health ORDER BY trust_weight DESC, source ASC")
+        
+        # Get the last successful run time for each source for the health report
+        last_success_query = con.execute(
+            "SELECT source, MAX(collected_at) as last_success FROM stg_silver_items GROUP BY source"
+        ).df()
+        last_success_map = dict(zip(last_success_query['source'], last_success_query['last_success']))
 
-    for src in sources_health:
-        live = run_report_map.get(src["source"])
-        if live:
-            src["last_run_status"] = live.get("status", src["status"])
-            src["last_run_count"] = live.get("count", 0)
-            src["last_run_error"] = live.get("error")
-            if live.get("status") in ("partial", "failed", "degraded", "skipped"):
-                src["status"] = live["status"]
-        else:
-            src["last_run_status"] = src["status"]
-            src["last_run_count"] = src["item_count"]
-            src["last_run_error"] = None
+    # Step 3.1: Filter today_items to only enabled sources
+    today_items = [x for x in today_items if x["source"] in enabled_sources]
+
+    # Step 3.7: Cap items per source to prevent flooding (top by score, then time)
+    source_buckets = {}
+    for item in today_items:
+        src = item["source"]
+        if src not in source_buckets:
+            source_buckets[src] = []
+        source_buckets[src].append(item)
+    
+    capped_items = []
+    for src, items in source_buckets.items():
+        items.sort(key=lambda x: (x.get("rank_score") or 0, x.get("published_at") or ""), reverse=True)
+        capped_items.extend(items[:max_per_source])
+    
+    capped_items.sort(key=lambda x: (x.get("published_at") or "", x.get("rank_score") or 0), reverse=True)
+    today_items = capped_items
+
+    # Step 3.2: Build sources.json from config and run report
+    sources_health = []
+    for src_name, src_cfg in cfg["sources"].items():
+        if not src_cfg.get("enabled", False):
+            continue
+        live = run_report_map.get(src_name)
+        status = live.get("status", "failed") if live else "failed"
+        count = live.get("count", 0) if live else 0
+        error = live.get("error") if live else None
+        
+        sources_health.append({
+            "source": src_name,
+            "tier": src_cfg.get("tier", "tier_3"),
+            "trust_weight": cfg["trust_tiers"].get(src_cfg.get("tier"), 0.6),
+            "status": status,
+            "item_count": count,
+            "last_run_status": status,
+            "last_run_count": count,
+            "last_run_error": error,
+            "last_success_at": _to_serializable(last_success_map.get(src_name)),
+        })
+    sources_health.sort(key=lambda x: x["source"])
 
     generated_at = now_utc().isoformat()
     meta = {

@@ -4,6 +4,7 @@ project:
   lookback_hours: 48
   history_retention_days: 90
   max_snippet_length: 300
+  max_items_per_source: 15
 
 trust_tiers:
   tier_1: 1.0
@@ -37,14 +38,8 @@ sources:
   medium:
     enabled: true
     tier: "tier_3"
-    tags:
-      - data-engineering
-      - data-science
-      - artificial-intelligence
-      - machine-learning
-      - programming
-      - cloud-computing
-      - cybersecurity
+    lookback_hours: 168
+    tags: []
     publications:
       - data-engineer-things
       - airbnb-engineering
@@ -60,9 +55,12 @@ sources:
       - python
     page_size: 25
     max_requests_per_run: 4
+    skip_title_prefixes: ["RT @", "RT "]
+    skip_domains: ["youtube.com", "youtu.be"]
   devbytes:
     enabled: true
     tier: "tier_3"
+    lookback_hours: 168
     max_pages: 40
     delay_seconds: 1.0
   hackernews:

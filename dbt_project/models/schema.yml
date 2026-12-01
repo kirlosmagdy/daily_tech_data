@@ -15,7 +15,6 @@ models:
         data_tests:
           - not_null
           - accepted_values:
-              # dailydev kept because old rows stay in the 90-day history.
               values: ["medium", "daily_dev", "devbytes", "dailydev", "hackernews", "devto", "lobsters", "rss", "github", "arxiv", "hf_papers", "bluesky", "x", "reddit"]
       - name: tier
         description: "Trust tier category assigned to the source."
@@ -46,7 +45,6 @@ models:
         description: "Primary source identifier."
         data_tests:
           - accepted_values:
-              # dailydev kept because old rows stay in the 90-day history.
               values: ["medium", "daily_dev", "devbytes", "dailydev", "hackernews", "devto", "lobsters", "rss", "github", "arxiv", "hf_papers", "bluesky", "x", "reddit"]
       - name: tier
         description: "Trust tier label (tier_1, tier_2, tier_3)."
@@ -119,17 +117,3 @@ models:
         description: "Distinct item mentions during the week (minimum 10)."
       - name: avg_sentiment
         description: "Mean VADER sentiment score for the tool that week."
-
-  - name: gold_source_health
-    description: "Per-source operational health, trust tier, item count, and last successful collection time."
-    columns:
-      - name: source
-        description: "Source connector name."
-        data_tests:
-          - not_null
-          - unique
-      - name: status
-        description: "Health status (ok, partial, or failed)."
-        data_tests:
-          - accepted_values:
-              values: ["ok", "partial", "degraded", "skipped", "failed"]

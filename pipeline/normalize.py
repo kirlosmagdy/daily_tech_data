@@ -299,15 +299,39 @@ def run_normalize(date_str: str | None = None) -> dict:
         total = len(raw_items)
         drop_invalid, drop_lang, drop_score, kept = 0, 0, 0, 0
         scores = []
+        seen_titles = set()
 
         for raw_item in raw_items:
             rec = map_raw_item(source, raw_item, collected_at, trust_weight, max_snippet)
+            
+            # daily.dev Quality Filters
+            if source == "daily_dev":
+                title = rec.get("title", "")
+                if any(title.startswith(p) for p in src_cfg.get("skip_title_prefixes", [])):
+                    drop_invalid += 1
+                    continue
+                domain = rec.get("domain", "")
+                if any(domain.endswith(d) for d in src_cfg.get("skip_domains", [])):
+                    drop_invalid += 1
+                    continue
+                
+                # Drop near-identical titles (first 60 normalized chars)
+                norm_title = re.sub(r"[^a-z0-9]", "", title.lower())[:60]
+                if norm_title in seen_titles:
+                    drop_invalid += 1
+                    continue
+                seen_titles.add(norm_title)
+
             if not rec.get("canonical_url") or len(rec.get("title", "")) < min_title_len or not rec.get("published_at"):
                 drop_invalid += 1
                 continue
             if not is_english(rec["title"], rec["snippet"]):
                 drop_lang += 1
                 continue
+            
+            if source == "daily_dev" and len(rec.get("snippet", "")) < 20:
+                rec["snippet"] = ""
+
             scores.append(rec["source_score"])
             if rec["source_score"] < min_score:
                 drop_score += 1

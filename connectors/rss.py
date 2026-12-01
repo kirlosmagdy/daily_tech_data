@@ -17,7 +17,8 @@ def _entry_dt(entry: dict) -> datetime | None:
 # Fetch entries from RSS/Atom feeds and keep only items within the lookback window.
 def run_feeds(feeds: list[tuple[str, str]], source_name: str, cfg: dict, allow_fallback: bool = False) -> dict:
     start = time.time()
-    cutoff = cutoff_utc(cfg["project"]["lookback_hours"])
+    lookback = cfg["sources"][source_name].get("lookback_hours", cfg["project"]["lookback_hours"])
+    cutoff = cutoff_utc(lookback)
     seen, items, fallback_items, errors = set(), [], [], []
     degraded = False
 
@@ -41,7 +42,8 @@ def run_feeds(feeds: list[tuple[str, str]], source_name: str, cfg: dict, allow_f
                 dt = _entry_dt(entry)
                 if not dt:
                     continue
-                summary = (entry.get("summary") or entry.get("description") or "")[:300]
+                # Do not truncate to 300 here; leave up to 2000 chars so normalize.py cleans HTML first.
+                summary = (entry.get("summary") or entry.get("description") or "")[:2000]
                 record = {
                     "feed_name": name,
                     "feed_url": url,
@@ -75,7 +77,7 @@ def run_feeds(feeds: list[tuple[str, str]], source_name: str, cfg: dict, allow_f
     elif items:
         status = "partial"
     else:
-        status = "failed"
+        status = "ok" if not errors else "failed"
     return make_result(source_name, status, items, start, "; ".join(errors) if errors else None)
 
 

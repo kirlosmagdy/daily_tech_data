@@ -39,11 +39,15 @@ def parse_article_page(html: str, page_url: str, max_snippet: int = 300) -> tupl
 
     canon_link = soup.find("link", rel="canonical")
     url = canon_link.get("href", "").strip() if canon_link else page_url
-    if url.rstrip("/") == START_URL:
+    if url.rstrip("/") == START_URL.rstrip("/"):
         aside = soup.find("aside", attrs={"x-data": True})
         match = SLUG_RE.search(aside.get("x-data", "")) if aside else None
         if match:
             url = f"{START_URL}/{match.group(1)}"
+
+    # Drop the article shown at bare /news, it will appear tomorrow via the "Previous" link.
+    if url.rstrip("/") == START_URL.rstrip("/"):
+        return None, prev_url
 
     slug = url.rstrip("/").split("/")[-1]
     record = {
@@ -60,9 +64,10 @@ def parse_article_page(html: str, page_url: str, max_snippet: int = 300) -> tupl
 # Extract DevBytes articles by following "Previous" links up to the lookback cutoff.
 def extract(cfg: dict) -> dict:
     start = time.time()
-    cutoff = cutoff_utc(cfg["project"]["lookback_hours"])
-    max_snippet = cfg["project"].get("max_snippet_length", 300)
     src_cfg = cfg["sources"]["devbytes"]
+    lookback = src_cfg.get("lookback_hours", cfg["project"]["lookback_hours"])
+    cutoff = cutoff_utc(lookback)
+    max_snippet = cfg["project"].get("max_snippet_length", 300)
     max_pages = min(int(src_cfg.get("max_pages", 40)), 40)
     delay_s = float(src_cfg.get("delay_seconds", 1.0))
 
@@ -92,7 +97,13 @@ def extract(cfg: dict) -> dict:
             errors.append(f"{url}: {exc}")
             break
 
-    status = "ok" if items and not errors else ("partial" if items else "skipped")
+    if items and not errors:
+        status = "ok"
+    elif items:
+        status = "partial"
+    else:
+        # Zero items inside the window is a valid ok state, not skipped.
+        status = "ok" if not errors else "degraded"
     return make_result("devbytes", status, items, start, "; ".join(errors) if errors else None)
 
 
