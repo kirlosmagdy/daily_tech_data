@@ -11,3 +11,5 @@ vaderSentiment==3.3.2
 dbt-core==1.8.8
 dbt-duckdb==1.8.4
 pytest==8.3.3
+selenium>=4.15.0
+webdriver-manager>=4.0.0

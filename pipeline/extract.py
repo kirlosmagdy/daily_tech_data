@@ -11,8 +11,9 @@ from connectors import (
     hf_papers,
     lobsters,
     medium,
+    reddit,
     rss,
-    x,
+    x_selenium,
 )
 from connectors.common import make_result, now_utc, save_raw
 from pipeline.config import ROOT_DIR, load_config
@@ -21,7 +22,8 @@ CONNECTORS = {
     "medium": medium.extract,
     "daily_dev": daily_dev.extract,
     "devbytes": devbytes.extract,
-    "x": x.extract,
+    "reddit": reddit.extract,
+    "x": x_selenium.extract,
     "hackernews": hackernews.extract,
     "devto": devto.extract,
     "lobsters": lobsters.extract,

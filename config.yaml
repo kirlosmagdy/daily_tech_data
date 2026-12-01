@@ -36,6 +36,16 @@ thresholds:
     reddit: 5
 
 sources:
+  reddit:
+    enabled: true
+    tier: "tier_3"
+    subreddits:
+      - dataengineering
+      - MachineLearning
+      - datascience
+    lookback_hours: 48
+    scroll_times: 5
+    scroll_pause: 1.0
   medium:
     enabled: true
     tier: "tier_3"
@@ -152,13 +162,15 @@ sources:
     tier: "tier_3"
     handles: []
   x:
-    enabled: false
+    enabled: true
     tier: "tier_3"
-    handles: []
-  reddit:
-    enabled: false
-    tier: "tier_3"
-    subreddits: []
+    queries:
+      - "data engineering"
+      - "machine learning"
+      - "python data"
+    lookback_hours: 48
+    scroll_times: 5
+    scroll_pause: 1.5
 
 # Topic keywords live in seeds/topics.csv
 topics:
