@@ -58,6 +58,8 @@ sources:
       - data-engineering
       - ai
       - python
+    page_size: 25
+    max_requests_per_run: 4
   devbytes:
     enabled: true
     tier: "tier_3"

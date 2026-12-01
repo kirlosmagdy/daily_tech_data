@@ -1,12 +1,25 @@
 import json
 import time
-from connectors import arxiv, dailydev, devbytes, devto, github, hackernews, hf_papers, lobsters, medium, rss, x
+
+from connectors import (
+    arxiv,
+    daily_dev,
+    devbytes,
+    devto,
+    github,
+    hackernews,
+    hf_papers,
+    lobsters,
+    medium,
+    rss,
+    x,
+)
 from connectors.common import make_result, now_utc, save_raw
 from pipeline.config import ROOT_DIR, load_config
 
 CONNECTORS = {
     "medium": medium.extract,
-    "dailydev": dailydev.extract,
+    "daily_dev": daily_dev.extract,
     "devbytes": devbytes.extract,
     "x": x.extract,
     "hackernews": hackernews.extract,
@@ -25,6 +38,11 @@ def run_extraction() -> dict:
     day = now_utc().strftime("%Y-%m-%d")
     report_sources = []
 
+    # Warn if an enabled source has no registered connector.
+    for name, src_cfg in cfg["sources"].items():
+        if src_cfg.get("enabled", False) and name not in CONNECTORS:
+            print(f"[extract] WARNING: enabled source '{name}' has no connector; skipping.")
+
     for name, func in CONNECTORS.items():
         src_cfg = cfg["sources"].get(name, {})
         if not src_cfg.get("enabled", False):
@@ -35,14 +53,16 @@ def run_extraction() -> dict:
         except Exception as exc:
             result = make_result(name, "failed", [], start, f"Unhandled crash: {exc}")
         save_raw(result, day)
-        report_sources.append({
-            "source": name,
-            "status": result["status"],
-            "count": result["count"],
-            "duration_s": result["duration_s"],
-            "error": result["error"],
-            "collected_at": result["collected_at"],
-        })
+        report_sources.append(
+            {
+                "source": name,
+                "status": result["status"],
+                "count": result["count"],
+                "duration_s": result["duration_s"],
+                "error": result["error"],
+                "collected_at": result["collected_at"],
+            }
+        )
 
     ok_count = sum(1 for s in report_sources if s["status"] == "ok")
     report = {

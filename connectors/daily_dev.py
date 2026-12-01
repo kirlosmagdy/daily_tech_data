@@ -33,20 +33,20 @@ def extract(cfg: dict) -> dict:
     load_dotenv()
     token = os.getenv("DAILY_DEV_TOKEN", "").strip()
     if not token:
-        result = make_result("dailydev", "degraded", [], start, "DAILY_DEV_TOKEN is not set.")
+        result = make_result("daily_dev", "degraded", [], start, "DAILY_DEV_TOKEN is not set.")
         result["requests_made"] = 0
-        print("[dailydev] API requests=0; DAILY_DEV_TOKEN is not set.")
+        print("[daily_dev] API requests=0; DAILY_DEV_TOKEN is not set.")
         return result
 
-    source_cfg = cfg["sources"]["dailydev"]
+    source_cfg = cfg["sources"]["daily_dev"]
     max_requests = min(max(int(source_cfg.get("max_requests_per_run", 4)), 1), 4)
     page_size = min(max(int(source_cfg.get("page_size", 25)), 1), 50)
     paths = ["feeds/popular"] + [
         f"feeds/tag/{quote(str(tag), safe='')}" for tag in source_cfg.get("tags", [])
     ]
     paths = paths[:max_requests]
-
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+
     items, errors = [], []
     requests_made = 0
     seen = set()
@@ -70,7 +70,6 @@ def extract(cfg: dict) -> dict:
             posts = payload.get("data", [])
             if not isinstance(posts, list):
                 raise ValueError("API response field 'data' is not a list.")
-
             for post in posts:
                 item = map_post(post)
                 if item["id"] and item["url"] and item["id"] not in seen:
@@ -80,9 +79,9 @@ def extract(cfg: dict) -> dict:
             errors.append(f"{path}: {exc}")
 
     status = "degraded" if access_degraded else ("ok" if items and not errors else ("partial" if items else "degraded"))
-    result = make_result("dailydev", status, items, start, "; ".join(errors) if errors else None)
+    result = make_result("daily_dev", status, items, start, "; ".join(errors) if errors else None)
     result["requests_made"] = requests_made
-    print(f"[dailydev] API requests={requests_made}/{max_requests}, page_size={page_size}, items={len(items)}")
+    print(f"[daily_dev] API requests={requests_made}/{max_requests}, page_size={page_size}, items={len(items)}")
     return result
 
 
