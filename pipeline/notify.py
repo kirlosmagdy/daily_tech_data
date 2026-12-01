@@ -5,7 +5,7 @@ import os
 import pandas as pd
 import requests
 from connectors.common import logger, now_utc
-from pipeline.config import ROOT_DIR
+from pipeline.config import ROOT_DIR, load_config
 
 TELEGRAM_MAX_LEN = 4096
 DEFAULT_SITE_URL = "https://daily-tech-data.vercel.app"
@@ -158,6 +158,14 @@ def notify_run(previous_urls: set[str] | None = None) -> bool:
                 sources_report = json.loads(rep_file.read_text(encoding="utf-8")).get("sources", [])
                 break
 
+    # Filter sources report to only enabled sources from config
+    try:
+        cfg = load_config()
+        enabled_sources = {name for name, c in cfg["sources"].items() if c.get("enabled", False)}
+        sources_report = [s for s in sources_report if s.get("source") in enabled_sources]
+    except Exception:
+        pass
+
     # Pass new_items as today_items with an empty previous_urls set since filtering already happened.
     msg = build_message(new_items, set(), sources_report)
     return send_telegram(msg)
@@ -167,4 +175,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Send Telegram notification for the latest run.")
     parser.parse_args()
     ok = notify_run()
-    raise SystemExit(0 if ok else 0)
+    # The run should not fail just because Telegram failed to send.
+    raise SystemExit(0)

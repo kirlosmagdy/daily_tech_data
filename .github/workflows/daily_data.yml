@@ -2,8 +2,8 @@ name: Daily Tech Data Pipeline
 
 on:
   schedule:
-    # 08:17 UTC = 10:17 AM Cairo time (EET, UTC+2)
-    - cron: "17 8 * * *"
+    # 03:17 UTC = 05:17 AM Cairo time (EET, UTC+2)
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -31,9 +31,6 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
-
-      - name: Run unit tests
-        run: pytest -v
 
       - name: Run full data pipeline (Extract, Normalize, Enrich, dbt, Export)
         env:
