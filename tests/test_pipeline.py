@@ -5,6 +5,7 @@ from pipeline.config import load_config
 from pipeline.enrich import extract_topics_and_tools, load_tools_seed, load_topics_seed
 from pipeline.normalize import canonicalize_url, deduplicate_records, map_raw_item
 from connectors.devbytes import parse_article_page
+from connectors import x_selenium as x_connector
 
 
 # Verify configuration loads core project settings, sources, and the 8 topic names.

@@ -32,8 +32,8 @@ thresholds:
     arxiv: 0
     hf_papers: 0
     bluesky: 2
-    x: 5
-    reddit: 5
+    x: 0
+    reddit: 0
 
 sources:
   reddit:
