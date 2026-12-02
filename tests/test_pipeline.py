@@ -160,20 +160,33 @@ def test_map_raw_item_missing_date():
     assert mapped["published_at"] == ""
 
 
-# Verify X connector degrades cleanly without a token and maps tweet records properly.
+# Verify X connector degrades cleanly without cookies and maps tweet records properly.
 def test_x_connector_and_normalization(monkeypatch):
     from connectors import x_selenium as x_connector
+    
+    # Mock the Selenium driver so the test doesn't actually open a browser
+    class FakeDriver:
+        def get(self, url): pass
+        def quit(self): pass
+        
+    monkeypatch.setattr(x_connector, "_get_driver", lambda: FakeDriver())
 
-    monkeypatch.delenv("X_BEARER_TOKEN", raising=False)
-    res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {}}})
-    assert res["status"] == "degraded"
-    assert res["count"] == 0
+    # Test 1: No queries configured -> ok
+    res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {"queries": []}}})
+    assert res["status"] == "ok"
 
+    # Test 2: Queries configured but cookies missing -> failed
+    monkeypatch.setattr(x_connector.os.path, "exists", lambda p: False)
+    res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {"queries": ["test"]}}})
+    assert res["status"] == "failed"
+    assert "Cookie file not found" in res["error"]
+
+    # Test 3: Normalization
     tweet_item = {
         "id": "1860000000000000000",
         "url": "https://x.com/dataeng/status/1860000000000000000?s=20",
         "title": "DuckDB and dbt local lakehouse workflow",
-        "snippet": "Testing DuckDB and dbt pipelines on local Parquet files.",
+        "text": "Testing DuckDB and dbt pipelines on local Parquet files.",
         "author": "Data Eng",
         "published_at": now_utc().isoformat(),
         "score": 18,
