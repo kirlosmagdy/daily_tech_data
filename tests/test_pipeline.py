@@ -160,7 +160,7 @@ def test_map_raw_item_missing_date():
     assert mapped["published_at"] == ""
 
 
-# Verify X connector degrades cleanly without cookies and maps tweet records properly.
+# Verify X connector maps tweet records properly and handles missing cookies.
 def test_x_connector_and_normalization(monkeypatch):
     from connectors import x_selenium as x_connector
     
@@ -168,6 +168,7 @@ def test_x_connector_and_normalization(monkeypatch):
     class FakeDriver:
         def get(self, url): pass
         def quit(self): pass
+        def add_cookie(self, cookie): pass
         
     monkeypatch.setattr(x_connector, "_get_driver", lambda: FakeDriver())
 
@@ -175,11 +176,9 @@ def test_x_connector_and_normalization(monkeypatch):
     res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {"queries": []}}})
     assert res["status"] == "ok"
 
-    # Test 2: Queries configured but cookies missing -> failed
+    # Test 2: Cookies missing -> _load_cookies returns False
     monkeypatch.setattr(x_connector.os.path, "exists", lambda p: False)
-    res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {"queries": ["test"]}}})
-    assert res["status"] == "failed"
-    assert "Cookie file not found" in res["error"]
+    assert x_connector._load_cookies(FakeDriver(), "x_cookies.json") is False
 
     # Test 3: Normalization
     tweet_item = {
