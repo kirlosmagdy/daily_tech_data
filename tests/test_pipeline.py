@@ -162,7 +162,7 @@ def test_map_raw_item_missing_date():
 
 # Verify X connector degrades cleanly without a token and maps tweet records properly.
 def test_x_connector_and_normalization(monkeypatch):
-    from connectors import x as x_connector
+    from connectors import x_selenium as x_connector
 
     monkeypatch.delenv("X_BEARER_TOKEN", raising=False)
     res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {}}})
