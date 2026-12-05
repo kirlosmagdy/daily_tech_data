@@ -98,7 +98,7 @@ def run_export() -> dict:
 
     with duckdb.connect(str(DUCKDB_PATH), read_only=True) as con:
         today_items = query_records(con, "SELECT * FROM gold_today_feed ORDER BY published_at DESC, rank_score DESC")
-        all_ranked = query_records(con, "SELECT * FROM gold_ranked_items ORDER BY rank_score DESC")
+        total_history_count = con.execute("SELECT COUNT(*) FROM gold_ranked_items").fetchone()[0]
 
         # Get the last successful run time for each source for the health report
         last_success_query = con.execute(
@@ -159,7 +159,7 @@ def run_export() -> dict:
         "version": cfg["project"]["version"],
         "generated_at": generated_at,
         "today_count": len(today_items),
-        "total_history_count": len(all_ranked),
+        "total_history_count": total_history_count,
         "topics_count": len(cfg["topics"]),
         "ok_sources_count": sum(1 for s in sources_health if s["status"] == "ok"),
         "total_sources_count": len(sources_health),

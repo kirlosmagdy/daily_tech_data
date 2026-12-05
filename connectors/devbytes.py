@@ -84,6 +84,10 @@ def extract(cfg: dict) -> dict:
                 return make_result("devbytes", "degraded", items, start, f"HTTP {resp.status_code} on {url}")
             record, prev_url = parse_article_page(resp.text, url, max_snippet)
             if not record:
+                # First page with no record but a "Previous" link: try the previous page.
+                if page_idx == 0 and prev_url:
+                    url = prev_url
+                    continue
                 if page_idx == 0:
                     return make_result("devbytes", "skipped", [], start, "Page structure changed or date missing")
                 break

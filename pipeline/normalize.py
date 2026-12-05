@@ -304,7 +304,10 @@ def store_silver(new_records: list[dict], retention_days: int = 90) -> int:
                 ensure_list_columns(row)
                 combined.append(row)
         except Exception:
-            SILVER_PARQUET_PATH.unlink(missing_ok=True)
+            backup_path = SILVER_PARQUET_PATH.parent / (SILVER_PARQUET_PATH.name + ".bak")
+            backup_path.unlink(missing_ok=True)
+            SILVER_PARQUET_PATH.rename(backup_path)
+            raise RuntimeError("History file unreadable; backed up")
 
     cutoff_iso = cutoff_utc(retention_days * 24).isoformat()
     retained = [r for r in combined if r.get("collected_at", "") >= cutoff_iso]
