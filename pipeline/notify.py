@@ -12,6 +12,14 @@ DEFAULT_SITE_URL = "https://daily-tech-data.vercel.app"
 SITE_URL = os.getenv("SITE_URL", DEFAULT_SITE_URL).strip() or DEFAULT_SITE_URL
 NEW_ITEMS_PATH = ROOT_DIR / "data" / "new_items.json"
 
+ORIGIN_LABELS = {
+    "x": "X",
+    "reddit": "Reddit",
+    "medium": "Medium",
+    "devbytes": "DevBytes",
+    "web": "Web",
+}
+
 
 # Load canonical URLs present in the existing Silver Parquet history before the current run.
 def load_previous_urls() -> set[str]:
@@ -76,10 +84,13 @@ def build_message(
 
     body_lines = []
     for item in new_items[:10]:
-        src = html.escape(str(item.get("source") or ""))
+        source = str(item.get("source") or "")
+        origin = item.get("origin") or source
+        label = ORIGIN_LABELS.get(origin, source)
         title = html.escape((item.get("title") or "").strip())
         url = html.escape((item.get("canonical_url") or "").strip())
-        body_lines.append(f'• [{src}] <a href="{url}">{title}</a>')
+        via = " (via daily.dev)" if source == "daily_dev" and origin in ("x", "reddit", "medium") else ""
+        body_lines.append(f'• [{html.escape(label)}] <a href="{url}">{title}</a>{via}')
 
     while body_lines:
         msg = "\n".join(header_lines + body_lines) + footer_line
