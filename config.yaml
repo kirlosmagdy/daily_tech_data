@@ -11,6 +11,11 @@ trust_tiers:
   tier_2: 0.8
   tier_3: 0.6
 
+origins:
+  x: [x.com, twitter.com]
+  reddit: [reddit.com, redd.it]
+  medium: [medium.com, itnext.io, towardsai.net, dataengineerthings.org, netflixtechblog.com]
+
 ranking:
   half_life_hours: 18
   default_engagement_percentile: 0.7

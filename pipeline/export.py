@@ -1,8 +1,11 @@
 from datetime import date, datetime
 import json
 from pathlib import Path
+from urllib.parse import urlparse
+
 import duckdb
 import numpy as np
+
 from connectors.common import now_utc
 from pipeline.config import ROOT_DIR, load_config
 from pipeline.normalize import DUCKDB_PATH, resolve_raw_dir
@@ -45,6 +48,36 @@ def write_json(filename: str, payload: dict | list) -> float:
     return size_kb
 
 
+# Return the real origin of an item: x, reddit, medium, devbytes, or web (plan T2).
+def get_origin(item: dict, origin_domains: dict) -> str:
+    source = item.get("source") or ""
+    if source in ("medium", "devbytes", "x", "reddit"):
+        return source
+
+    canonical_url = item.get("canonical_url") or ""
+    host = ""
+    if canonical_url:
+        try:
+            host = (urlparse(canonical_url).hostname or "").lower()
+        except Exception:
+            host = ""
+    if host.startswith("www."):
+        host = host[4:]
+
+    if host:
+        for origin_key, domains in origin_domains.items():
+            for domain in domains:
+                d = domain.lower()
+                if host == d or host.endswith("." + d):
+                    return origin_key
+
+    mentioned = item.get("mentioned_in_sources") or []
+    if "medium" in mentioned:
+        return "medium"
+
+    return "web"
+
+
 # Export all Gold tables to site/data JSON files for the Next.js static site.
 def run_export() -> dict:
     cfg = load_config()
@@ -67,7 +100,7 @@ def run_export() -> dict:
     with duckdb.connect(str(DUCKDB_PATH), read_only=True) as con:
         today_items = query_records(con, "SELECT * FROM gold_today_feed ORDER BY published_at DESC, rank_score DESC")
         all_ranked = query_records(con, "SELECT * FROM gold_ranked_items ORDER BY rank_score DESC")
-        
+
         # Get the last successful run time for each source for the health report
         last_success_query = con.execute(
             "SELECT source, MAX(collected_at) as last_success FROM stg_silver_items GROUP BY source"
@@ -77,6 +110,11 @@ def run_export() -> dict:
     # Step 3.1: Filter today_items to only enabled sources
     today_items = [x for x in today_items if x["source"] in enabled_sources]
 
+    # T2: real origin of each item, stored in item["origin"]
+    origin_domains = cfg.get("origins", {})
+    for item in today_items:
+        item["origin"] = get_origin(item, origin_domains)
+
     # Step 3.7: Cap items per source to prevent flooding (top by score, then time)
     source_buckets = {}
     for item in today_items:
@@ -84,12 +122,12 @@ def run_export() -> dict:
         if src not in source_buckets:
             source_buckets[src] = []
         source_buckets[src].append(item)
-    
+
     capped_items = []
     for src, items in source_buckets.items():
         items.sort(key=lambda x: (x.get("rank_score") or 0, x.get("published_at") or ""), reverse=True)
         capped_items.extend(items[:max_per_source])
-    
+
     capped_items.sort(key=lambda x: (x.get("published_at") or "", x.get("rank_score") or 0), reverse=True)
     today_items = capped_items
 
@@ -102,7 +140,7 @@ def run_export() -> dict:
         status = live.get("status", "failed") if live else "failed"
         count = live.get("count", 0) if live else 0
         error = live.get("error") if live else None
-        
+
         sources_health.append({
             "source": src_name,
             "tier": src_cfg.get("tier", "tier_3"),
