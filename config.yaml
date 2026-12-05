@@ -4,7 +4,7 @@ project:
   lookback_hours: 48
   history_retention_days: 90
   max_snippet_length: 300
-  max_items_per_source: 15
+  max_items_per_origin_per_day: 15
 
 trust_tiers:
   tier_1: 1.0

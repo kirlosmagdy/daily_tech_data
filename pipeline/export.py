@@ -95,7 +95,6 @@ def run_export() -> dict:
         pass
 
     enabled_sources = {name for name, c in cfg["sources"].items() if c.get("enabled", False)}
-    max_per_source = cfg.get("project", {}).get("max_items_per_source", 15)
 
     with duckdb.connect(str(DUCKDB_PATH), read_only=True) as con:
         today_items = query_records(con, "SELECT * FROM gold_today_feed ORDER BY published_at DESC, rank_score DESC")
@@ -115,18 +114,18 @@ def run_export() -> dict:
     for item in today_items:
         item["origin"] = get_origin(item, origin_domains)
 
-    # Step 3.7: Cap items per source to prevent flooding (top by score, then time)
-    source_buckets = {}
+    # Step 3.7 (T3): Cap per origin per day so no one day floods the feed.
+    max_per_day = cfg.get("project", {}).get("max_items_per_origin_per_day", 15)
+    buckets = {}
     for item in today_items:
-        src = item["source"]
-        if src not in source_buckets:
-            source_buckets[src] = []
-        source_buckets[src].append(item)
+        origin = item.get("origin") or item.get("source") or "web"
+        day = (item.get("published_at") or "")[:10]
+        buckets.setdefault((origin, day), []).append(item)
 
     capped_items = []
-    for src, items in source_buckets.items():
-        items.sort(key=lambda x: (x.get("rank_score") or 0, x.get("published_at") or ""), reverse=True)
-        capped_items.extend(items[:max_per_source])
+    for group in buckets.values():
+        group.sort(key=lambda x: (x.get("rank_score") or 0, x.get("published_at") or ""), reverse=True)
+        capped_items.extend(group[:max_per_day])
 
     capped_items.sort(key=lambda x: (x.get("published_at") or "", x.get("rank_score") or 0), reverse=True)
     today_items = capped_items
