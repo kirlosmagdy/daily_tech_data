@@ -17,6 +17,16 @@ const SOURCE_LABELS = {
   hf_papers: "HF Papers",
 };
 
+const ORIGIN_LABELS = {
+  x: "X",
+  reddit: "Reddit",
+  medium: "Medium",
+  devbytes: "DevBytes",
+  web: "Web",
+};
+
+const ORIGIN_ORDER = ["x", "reddit", "medium", "devbytes", "web"];
+
 const TOPIC_LABELS = {
   data_engineering: "Data Engineering",
   analytics_and_bi: "Analytics & BI",
@@ -31,6 +41,11 @@ const TOPIC_LABELS = {
 // Convert a source slug to its display label.
 function sourceLabel(slug) {
   return SOURCE_LABELS[slug] || slug;
+}
+
+// Return the display origin of an item (falls back to source for old data).
+function itemOrigin(item) {
+  return item.origin || item.source;
 }
 
 // Convert a topic slug to a clean human-readable label.
@@ -107,9 +122,10 @@ export default function FeedClient({ items, sources, meta }) {
   const sourceOptions = useMemo(() => {
     const counts = {};
     for (const item of items) {
-      counts[item.source] = (counts[item.source] || 0) + 1;
+      const o = itemOrigin(item);
+      counts[o] = (counts[o] || 0) + 1;
     }
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    return ORIGIN_ORDER.map((o) => [o, counts[o] || 0]);
   }, [items]);
 
   const topicOptions = useMemo(() => {
@@ -123,10 +139,11 @@ export default function FeedClient({ items, sources, meta }) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = items.filter((item) => {
-      if (selectedSource !== "all" && item.source !== selectedSource) return false;
+      if (selectedSource !== "all" && itemOrigin(item) !== selectedSource) return false;
       if (selectedTopic !== "all" && !(item.topics || []).includes(selectedTopic)) return false;
       if (q) {
-        const hay = `${item.title || ""} ${item.snippet || ""} ${item.source || ""} ${(item.topics || []).join(" ")}`.toLowerCase();
+        const originLabel = ORIGIN_LABELS[itemOrigin(item)] || "";
+        const hay = `${item.title || ""} ${item.snippet || ""} ${item.source || ""} ${originLabel} ${(item.topics || []).join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -215,16 +232,21 @@ export default function FeedClient({ items, sources, meta }) {
           >
             All sources
           </button>
-          {sourceOptions.map(([src, count]) => (
-            <button
-              key={src}
-              type="button"
-              className={`chip ${selectedSource === src ? "active" : ""}`}
-              onClick={() => setSelectedSource(src)}
-            >
-              {sourceLabel(src)} <span className="chip-count">{count}</span>
-            </button>
-          ))}
+          {sourceOptions.map(([origin, count]) => {
+            const isEmpty = count === 0;
+            return (
+              <button
+                key={origin}
+                type="button"
+                className={`chip ${selectedSource === origin ? "active" : ""} ${isEmpty ? "chip-empty" : ""}`}
+                onClick={() => setSelectedSource(origin)}
+                disabled={isEmpty}
+                title={isEmpty ? "No items in the last 7 days" : undefined}
+              >
+                {ORIGIN_LABELS[origin] || origin} <span className="chip-count">{count}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="chip-row" aria-label="Filter by topic">
@@ -277,15 +299,20 @@ export default function FeedClient({ items, sources, meta }) {
   );
 }
 
-// Render a single article card with source badge, timestamp, snippet, topics, and cross-source note.
+// Render a single article card with origin badge, timestamp, snippet, topics, and cross-source note.
 function FeedCard({ item, showDate }) {
+  const origin = itemOrigin(item);
+  const originLabel = ORIGIN_LABELS[origin] || origin;
+  const viaSource = item.source && item.source !== origin ? sourceLabel(item.source) : null;
+
   const alsoOn = (item.mentioned_in_sources || []).filter((s) => s !== item.source);
-  const showTime = item.source !== "devbytes";
+  const showTime = itemOrigin(item) !== "devbytes";
 
   return (
     <article className="card">
       <div className="card-meta">
-        <span className={`src-badge src-${item.source}`}>{sourceLabel(item.source)}</span>
+        <span className={`src-badge src-${origin}`}>{originLabel}</span>
+        {viaSource && <span className="via">via {viaSource}</span>}
         {showTime && (
           <time className="card-time" dateTime={item.published_at} suppressHydrationWarning>
             {formatTime(item.published_at, showDate)}

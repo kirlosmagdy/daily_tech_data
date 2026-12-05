@@ -213,6 +213,11 @@ a {
   margin-left: 0.15rem;
 }
 
+.chip-empty {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Feed & Day Groups */
 .day-group {
   margin-bottom: 2rem;
@@ -276,6 +281,7 @@ a {
 .src-lobsters { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
 .src-rss { background: rgba(234, 179, 8, 0.16); color: #a16207; }
 .src-github { background: rgba(113, 113, 122, 0.16); color: #3f3f46; }
+.src-web { background: rgba(82, 82, 91, 0.16); color: #52525b; }
 .src-arxiv,
 .src-hf_papers { background: rgba(236, 72, 153, 0.14); color: #be185d; }
 
@@ -290,6 +296,7 @@ a {
   .src-lobsters { color: #f87171; }
   .src-rss { color: #facc15; }
   .src-github { color: #d4d4d8; }
+  .src-web { color: #a1a1aa; }
   .src-arxiv,
   .src-hf_papers { color: #f472b6; }
 }
@@ -298,11 +305,20 @@ a {
   font-style: italic;
 }
 
+.via {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 .card-title {
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
   margin-bottom: 0.35rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-title a:hover {
