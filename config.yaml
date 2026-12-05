@@ -37,7 +37,7 @@ thresholds:
 
 sources:
   reddit:
-    enabled: true
+    enabled: false
     tier: "tier_3"
     subreddits:
       - dataengineering
@@ -162,7 +162,7 @@ sources:
     tier: "tier_3"
     handles: []
   x:
-    enabled: true
+    enabled: false
     tier: "tier_3"
     queries:
       - "data engineering"

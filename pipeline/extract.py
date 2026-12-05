@@ -11,19 +11,30 @@ from connectors import (
     hf_papers,
     lobsters,
     medium,
-    reddit,
     rss,
-    x_selenium,
 )
 from connectors.common import make_result, now_utc, save_raw
 from pipeline.config import ROOT_DIR, load_config
+
+
+# Lazy wrappers: importing connectors.reddit / connectors.x_selenium only
+# when the source is enabled, so a Selenium import error cannot break the run.
+def _extract_reddit(cfg):
+    from connectors import reddit
+    return reddit.extract(cfg)
+
+
+def _extract_x(cfg):
+    from connectors import x_selenium
+    return x_selenium.extract(cfg)
+
 
 CONNECTORS = {
     "medium": medium.extract,
     "daily_dev": daily_dev.extract,
     "devbytes": devbytes.extract,
-    "reddit": reddit.extract,
-    "x": x_selenium.extract,
+    "reddit": _extract_reddit,
+    "x": _extract_x,
     "hackernews": hackernews.extract,
     "devto": devto.extract,
     "lobsters": lobsters.extract,
