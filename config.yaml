@@ -5,6 +5,7 @@ project:
   history_retention_days: 90
   max_snippet_length: 300
   max_items_per_origin_per_day: 15
+  max_title_length: 140
 
 trust_tiers:
   tier_1: 1.0

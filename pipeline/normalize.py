@@ -15,6 +15,7 @@ TRACKING_PARAMS = {
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
     "ref", "source", "fbclid", "gclid", "mc_cid", "mc_eid", "_hsenc", "_hsmi",
 }
+BAD_SNIPPET_PHRASES = ["extracted page", "sidebar links", "archive list", "no article content"]
 DUCKDB_PATH = ROOT_DIR / "data" / "pulse.duckdb"
 SILVER_PARQUET_PATH = ROOT_DIR / "data" / "history" / "silver_items.parquet"
 
@@ -39,6 +40,40 @@ def clean_text(raw: str | None, max_len: int | None = None) -> str:
     text = BeautifulSoup(str(raw), "html.parser").get_text(" ", strip=True)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:max_len].strip() if max_len else text
+
+
+# Shorten a title to max_len by cutting at a word boundary; add "…" only when shortened (plan T4).
+def shorten_title(title: str | None, max_len: int = 140) -> str:
+    if not title or len(title) <= max_len:
+        return title or ""
+    cut = title[:max_len]
+    last_space = cut.rfind(" ")
+    if last_space > 0:
+        cut = cut[:last_space]
+    cut = cut.rstrip(" .,;:!?")
+    return cut + "…"
+
+
+# Clean a snippet: strip HTML, remove Medium/Unsplash boilerplate, drop junk, cut at a word boundary (plan T4).
+def clean_snippet(text: str | None, max_len: int = 300) -> str:
+    if not text:
+        return ""
+    text = clean_text(text)
+    text = re.sub(r"Continue reading on .{1,60}?»", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"Not a Medium member\?.*$", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"Photo by .{1,80}? on Unsplash", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+", " ", text).strip()
+    if any(phrase in text.lower() for phrase in BAD_SNIPPET_PHRASES):
+        return ""
+    if max_len and len(text) > max_len:
+        cut = text[:max_len]
+        last_space = cut.rfind(" ")
+        if last_space > 0:
+            cut = cut[:last_space]
+        text = cut.strip()
+    if len(text) < 20:
+        return ""
+    return text
 
 
 # Normalize a URL by lowercasing the host, removing tracking query parameters, and stripping trailing slashes.
@@ -76,7 +111,7 @@ def is_english(title: str, snippet: str) -> bool:
 
 
 # Map a single raw item from a given source into the unified Silver schema dictionary.
-def map_raw_item(source: str, item: dict, collected_at: str, trust_weight: float, max_snippet: int) -> dict:
+def map_raw_item(source: str, item: dict, collected_at: str, trust_weight: float, max_snippet: int, max_title: int = 140) -> dict:
     if source == "hackernews":
         url = item.get("url") or ""
         title = item.get("title") or ""
@@ -209,12 +244,18 @@ def map_raw_item(source: str, item: dict, collected_at: str, trust_weight: float
     domain = urlsplit(canon).netloc if canon else ""
     pub_iso = pub.isoformat() if pub else ""
 
+    # Snippet: always clean; empty when the link is on x.com or twitter.com (plan T4).
+    if domain in ("x.com", "twitter.com"):
+        cleaned_snippet = ""
+    else:
+        cleaned_snippet = clean_snippet(snippet, max_snippet)
+
     return {
         "source": source,
         "source_item_id": item_id,
         "canonical_url": canon,
-        "title": clean_text(title),
-        "snippet": clean_text(snippet, max_len=max_snippet),
+        "title": shorten_title(clean_text(title), max_title),
+        "snippet": cleaned_snippet,
         "author": clean_text(author),
         "published_at": pub_iso,
         "collected_at": parse_dt(collected_at).isoformat() if parse_dt(collected_at) else now_utc().isoformat(),
@@ -287,6 +328,7 @@ def run_normalize(date_str: str | None = None) -> dict:
     min_title_len = cfg["thresholds"]["min_title_length"]
     min_scores = cfg["thresholds"]["min_score"]
     max_snippet = cfg["project"]["max_snippet_length"]
+    max_title = cfg["project"].get("max_title_length", 140)
 
     cleaned_records = []
     profile = []
@@ -310,8 +352,8 @@ def run_normalize(date_str: str | None = None) -> dict:
         seen_titles = set()
 
         for raw_item in raw_items:
-            rec = map_raw_item(source, raw_item, collected_at, trust_weight, max_snippet)
-            
+            rec = map_raw_item(source, raw_item, collected_at, trust_weight, max_snippet, max_title)
+
             # daily.dev Quality Filters
             if source == "daily_dev":
                 title = rec.get("title", "")
@@ -322,7 +364,7 @@ def run_normalize(date_str: str | None = None) -> dict:
                 if any(domain.endswith(d) for d in src_cfg.get("skip_domains", [])):
                     drop_invalid += 1
                     continue
-                
+
                 # Drop near-identical titles (first 60 normalized chars)
                 norm_title = re.sub(r"[^a-z0-9]", "", title.lower())[:60]
                 if norm_title in seen_titles:
@@ -336,9 +378,6 @@ def run_normalize(date_str: str | None = None) -> dict:
             if not is_english(rec["title"], rec["snippet"]):
                 drop_lang += 1
                 continue
-            
-            if source == "daily_dev" and len(rec.get("snippet", "")) < 20:
-                rec["snippet"] = ""
 
             scores.append(rec["source_score"])
             if rec["source_score"] < min_score:
