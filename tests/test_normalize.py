@@ -47,3 +47,20 @@ def test_daily_dev_x_link_empty_snippet():
     }
     rec = map_raw_item("daily_dev", item, collected_at="2026-12-05T11:00:00Z", trust_weight=0.6, max_snippet=300)
     assert rec["snippet"] == ""
+
+
+# 7. A reddit archive item maps to a record whose canonical_url is the Reddit URL and whose source is "reddit".
+def test_reddit_map_raw_item():
+    item = {
+        "id": "abc123",
+        "title": "A useful Reddit post about data pipelines",
+        "text": "Some text",
+        "url": "https://www.reddit.com/r/dataengineering/comments/abc123/",
+        "author": "someone",
+        "published_at": "2026-12-06T10:00:00+00:00",
+        "score": 42,
+        "subreddit": "dataengineering",
+    }
+    rec = map_raw_item("reddit", item, collected_at="2026-12-06T11:00:00Z", trust_weight=0.6, max_snippet=300)
+    assert rec["source"] == "reddit"
+    assert rec["canonical_url"] == "https://reddit.com/r/dataengineering/comments/abc123"

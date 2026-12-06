@@ -25,7 +25,7 @@ ranking:
 
 thresholds:
   min_title_length: 10
-  relevance_filter_sources: ["medium", "daily_dev", "devbytes"]
+  relevance_filter_sources: ["medium", "daily_dev", "devbytes", "reddit"]
   min_score:
     medium: 0
     daily_dev: 0
@@ -39,19 +39,17 @@ thresholds:
     hf_papers: 0
     bluesky: 2
     x: 0
-    reddit: 0
+    reddit: 10
 
 sources:
   reddit:
-    enabled: false
+    enabled: true
     tier: "tier_3"
     subreddits:
       - dataengineering
       - MachineLearning
       - datascience
-    lookback_hours: 48
-    scroll_times: 5
-    scroll_pause: 1.0
+    lookback_hours: 72
   medium:
     enabled: true
     tier: "tier_3"

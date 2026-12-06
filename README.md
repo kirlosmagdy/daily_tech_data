@@ -21,13 +21,17 @@ An end-to-end automated data engineering pipeline and static analytics platform 
 - **daily.dev** — data engineering / AI / Python aggregator
 - **Medium publications** — Data Engineer Things, Airbnb Engineering, Netflix TechBlog, ITNEXT, Towards AI
 - **DevBytes**
+- **Reddit** — public Arctic Shift archive of Reddit posts (run by volunteers; it can lag or disappear; only posts with at least 10 votes that match the topics are shown).
 
-**Disabled on GitHub (see "Local social runner" below):**
+**Disabled on GitHub:**
 
 - **X** — Selenium connector; disabled on GitHub because X blocks datacenter IPs
-- **Reddit** — Selenium connector; disabled on GitHub because Reddit blocks GitHub's Azure IP range
 
 Each item on the site shows its **real origin** (X, Reddit, Medium, DevBytes, Web) as a colored badge, with `via daily.dev` shown when the pipeline source differs from the article's true origin.
+
+## Limitations
+
+- Reddit relies on the volunteer-run Arctic Shift archive, which can lag or disappear; only posts with at least 10 votes that match the topics are shown.
 
 ## Required GitHub Secrets
 
