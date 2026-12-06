@@ -7,7 +7,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Daily Tech & Data Pulse",
+  title: "Daily Tech Data",
   description: "Daily curated feed across Data Engineering, AI/ML, Databases, Cloud, and Open Source.",
 };
 
