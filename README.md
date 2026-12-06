@@ -9,10 +9,14 @@ An end-to-end automated data engineering pipeline and static analytics platform 
 
 ## Architecture (Medallion Pipeline)
 
-- **Bronze Layer** (`connectors/`, `pipeline/extract.py`): Polite, rate-limited connectors for the active sources (`daily_dev`, `medium`, `devbytes`) writing raw daily JSON batches and `_run_report.json` to `data/raw/YYYY-MM-DD/`.
+- **Bronze Layer** (`connectors/`, `pipeline/extract.py`): Polite, rate-limited connectors for the active sources (`daily_dev`, `medium`, `devbytes`, `reddit`) writing raw daily JSON batches and `_run_report.json` to `data/raw/YYYY-MM-DD/`.
 - **Silver Layer** (`pipeline/normalize.py`, `pipeline/enrich.py`): HTML stripping, English language filtering, canonical URL normalization, cross-source deduplication, seed-driven topic/tool regex tagging, VADER sentiment scoring, and 90-day rolling Parquet persistence (`data/history/silver_items.parquet`).
 - **Gold Layer** (`dbt_project/`): Ephemeral DuckDB rebuild executing 1 staging view, Gold analytical models, and schema/freshness tests via `dbt build`.
 - **Static Export & Frontend** (`pipeline/export.py`, `site/`): Compact JSON feeds exported to `site/data/` powering a static Next.js application deployed on Vercel.
+
+## Schedule
+
+The pipeline runs every day at **10:55 Cairo time**, started by the free service **cron-job.org** through the GitHub API. If the GitHub token used there expires, create a new token and replace it in the `Authorization` header on cron-job.org.
 
 ## Sources
 
