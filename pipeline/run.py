@@ -27,6 +27,9 @@ def sync_history_and_rebuild_duckdb(retention_days: int = 90) -> int:
 
     cutoff_iso = cutoff_utc(retention_days * 24).isoformat()
     retained = [r for r in records if r.get("collected_at", "") >= cutoff_iso]
+    # Keep only records from enabled sources (purges rows of removed sources).
+    enabled = {n for n, c in load_config()["sources"].items() if c.get("enabled")}
+    retained = [r for r in retained if r.get("source") in enabled]
     deduped = deduplicate_records(retained)
 
     pd.DataFrame(deduped).to_parquet(SILVER_PARQUET_PATH, index=False)
