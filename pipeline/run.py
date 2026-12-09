@@ -93,6 +93,7 @@ def run_pipeline(skip_extract: bool = False) -> None:
     except Exception as exc:
         logger.warning("[run] New items export skipped due to error: %s", exc)
 
+    elapsed = round(time.time() - start, 2)
     print(f"\n=== Pipeline Completed in {elapsed}s ===")
     print(f"Today feed: {meta['today_count']} items | Total history: {meta['total_history_count']} items")
 
