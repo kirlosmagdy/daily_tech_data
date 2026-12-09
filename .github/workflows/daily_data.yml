@@ -1,9 +1,6 @@
 name: Daily Tech Data Pipeline
 
 on:
-  schedule:
-    # 08:00 UTC = 10:00 AM Cairo time (EET, UTC+2)
-    - cron: "0 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +14,6 @@ jobs:
   run-pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,7 +30,6 @@ jobs:
 
       - name: Run full data pipeline (Extract, Normalize, Enrich, dbt, Export)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DAILY_DEV_TOKEN: ${{ secrets.DAILY_DEV_TOKEN }}
         run: python -m pipeline.run
 
