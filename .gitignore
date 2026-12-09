@@ -27,10 +27,3 @@ site/node_modules/
 site/.next/
 site/out/
 dbt_project/.user.yml
-data/twscrape_accounts.db
-
-x_cookies.json
-x_chrome_profile/
-
-x_debug_page_*.html
-x_debug_screenshot_*.png
