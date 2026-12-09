@@ -10,15 +10,6 @@ from pipeline.normalize import DUCKDB_PATH, SILVER_PARQUET_PATH
 
 SEEDS_DIR = ROOT_DIR / "seeds"
 
-SOURCE_DEFAULT_TOPIC = {
-    "arxiv": "ai_and_ml",
-    "hf_papers": "ai_and_ml",
-    "github": "programming_and_devtools",
-    "lobsters": "programming_and_devtools",
-    "devto": "programming_and_devtools",
-    "rss": "data_engineering",
-}
-
 
 # Load topic keyword regex patterns from seeds/topics.csv.
 def load_topics_seed() -> dict[str, list[re.Pattern]]:
@@ -102,9 +93,6 @@ def run_enrich(sample_size: int = 30) -> None:
         if rec["source"] in relevance_filter and not topics:
             irrelevant_dropped += 1
             continue
-
-        if not topics:
-            topics = [SOURCE_DEFAULT_TOPIC.get(rec["source"], "programming_and_devtools")]
 
         sentiment_text = f"{title}. {snippet}".strip()
         compound = analyzer.polarity_scores(sentiment_text)["compound"]

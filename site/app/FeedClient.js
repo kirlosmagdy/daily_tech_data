@@ -6,15 +6,7 @@ const SOURCE_LABELS = {
   medium: "Medium",
   daily_dev: "daily.dev",
   devbytes: "DevBytes",
-  x: "X",
   reddit: "Reddit",
-  hackernews: "HN",
-  devto: "dev.to",
-  lobsters: "Lobsters",
-  rss: "RSS",
-  github: "GitHub",
-  arxiv: "arXiv",
-  hf_papers: "HF Papers",
 };
 
 const ORIGIN_LABELS = {

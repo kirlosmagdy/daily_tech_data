@@ -2,26 +2,13 @@ import json
 import time
 
 from connectors import (
-    arxiv,
     daily_dev,
     devbytes,
-    devto,
-    github,
-    hackernews,
-    hf_papers,
-    lobsters,
     medium,
     reddit_archive,
-    rss,
 )
 from connectors.common import make_result, now_utc, save_raw
 from pipeline.config import ROOT_DIR, load_config
-
-
-# Lazy wrapper: import Selenium only when X is enabled.
-def _extract_x(cfg):
-    from connectors import x_selenium
-    return x_selenium.extract(cfg)
 
 
 CONNECTORS = {
@@ -29,14 +16,6 @@ CONNECTORS = {
     "daily_dev": daily_dev.extract,
     "devbytes": devbytes.extract,
     "reddit": reddit_archive.extract,
-    "x": _extract_x,
-    "hackernews": hackernews.extract,
-    "devto": devto.extract,
-    "lobsters": lobsters.extract,
-    "rss": rss.extract,
-    "github": github.extract,
-    "arxiv": arxiv.extract,
-    "hf_papers": hf_papers.extract,
 }
 
 

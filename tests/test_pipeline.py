@@ -5,7 +5,6 @@ from pipeline.config import load_config
 from pipeline.enrich import extract_topics_and_tools, load_tools_seed, load_topics_seed
 from pipeline.normalize import canonicalize_url, deduplicate_records, map_raw_item
 from connectors.devbytes import parse_article_page
-from connectors import x_selenium as x_connector
 
 
 # Verify configuration loads core project settings, sources, and the 8 topic names.
@@ -19,7 +18,6 @@ def test_load_config():
     assert cfg["sources"]["medium"]["enabled"] is True
     assert cfg["sources"]["daily_dev"]["enabled"] is True
     assert cfg["sources"]["devbytes"]["enabled"] is True
-    assert cfg["sources"]["rss"]["enabled"] is False
 
 
 # Verify saved raw fixtures map cleanly into normalized records with non-empty canonical_url and title.
@@ -29,11 +27,6 @@ def test_map_raw_item_fixtures():
         ("medium", "medium_sample.json", "items"),
         ("daily_dev", "daily_dev_sample.json", "items"),
         ("devbytes", "devbytes_sample.json", "items"),
-        ("hackernews", "hackernews_sample.json", "hits"),
-        ("devto", "devto_sample.json", None),
-        ("lobsters", "lobsters_sample.json", None),
-        ("github", "github_sample.json", "items"),
-        ("hf_papers", "hf_papers_sample.json", None),
     ]
     for source, filename, key in specs:
         path = fixtures_dir / filename
@@ -57,11 +50,11 @@ def test_devbytes_parse_article_page():
     assert len(record["snippet"]) <= 300
     assert prev_url and prev_url.startswith("https://devbytes.co.in/news/")
 
-# Verify URL canonicalization strips utm_* params, lowercases host, removes www/trailing slash, and strips arXiv versions.
+
+# Verify URL canonicalization strips utm_* params, lowercases host, and removes www/trailing slash.
 def test_canonicalize_url():
     raw = "HTTPS://www.Example.com/post/?utm_source=hn&utm_medium=social&id=42"
     assert canonicalize_url(raw) == "https://example.com/post?id=42"
-    assert canonicalize_url("https://arxiv.org/abs/2401.12345v3/") == "https://arxiv.org/abs/2401.12345"
 
 
 # Verify cross-source deduplication merges sources, keeps highest trust tier, and preserves max score.
@@ -158,42 +151,3 @@ def test_map_raw_item_missing_date():
     raw = {"title": "No Date Post", "link": "https://medium.com/p/abc123", "snippet": "Test"}
     mapped = map_raw_item("medium", raw, "2026-11-22T00:00:00+00:00", 0.6, 300)
     assert mapped["published_at"] == ""
-
-
-# Verify X connector maps tweet records properly and handles missing cookies.
-def test_x_connector_and_normalization(monkeypatch):
-    from connectors import x_selenium as x_connector
-    
-    # Mock the Selenium driver so the test doesn't actually open a browser
-    class FakeDriver:
-        def get(self, url): pass
-        def quit(self): pass
-        def add_cookie(self, cookie): pass
-        
-    monkeypatch.setattr(x_connector, "_get_driver", lambda: FakeDriver())
-
-    # Test 1: No queries configured -> ok
-    res = x_connector.extract({"project": {"lookback_hours": 48, "max_snippet_length": 300}, "sources": {"x": {"queries": []}}})
-    assert res["status"] == "ok"
-
-    # Test 2: Cookies missing -> _load_cookies returns False
-    monkeypatch.setattr(x_connector.os.path, "exists", lambda p: False)
-    assert x_connector._load_cookies(FakeDriver(), "x_cookies.json") is False
-
-    # Test 3: Normalization
-    tweet_item = {
-        "id": "1860000000000000000",
-        "url": "https://x.com/dataeng/status/1860000000000000000?s=20",
-        "title": "DuckDB and dbt local lakehouse workflow",
-        "text": "Testing DuckDB and dbt pipelines on local Parquet files.",
-        "author": "Data Eng",
-        "published_at": now_utc().isoformat(),
-        "score": 18,
-        "comments": 3,
-        "tags": ["x", "duckdb"],
-    }
-    mapped = map_raw_item("x", tweet_item, now_utc().isoformat(), 0.6, 300)
-    assert mapped["source"] == "x"
-    assert mapped["source_score"] == 0  # Changed from 18 to 0 because Selenium doesn't grab scores
-    assert mapped["canonical_url"] == canonicalize_url(tweet_item["url"])
-    assert mapped["canonical_url"].startswith("https://x.com/dataeng/status/1860000000000000000")

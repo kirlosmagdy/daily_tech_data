@@ -30,15 +30,6 @@ thresholds:
     medium: 0
     daily_dev: 0
     devbytes: 0
-    hackernews: 5
-    devto: 3
-    lobsters: 2
-    github: 10
-    rss: 0
-    arxiv: 0
-    hf_papers: 0
-    bluesky: 2
-    x: 0
     reddit: 10
 
 sources:
@@ -78,103 +69,6 @@ sources:
     lookback_hours: 168
     max_pages: 40
     delay_seconds: 1.0
-  hackernews:
-    enabled: false
-    tier: "tier_2"
-  devto:
-    enabled: false
-    tier: "tier_3"
-    tags:
-      - dataengineering
-      - data
-      - python
-      - sql
-      - ai
-      - machinelearning
-      - devops
-      - opensource
-      - cloud
-      - database
-  lobsters:
-    enabled: false
-    tier: "tier_2"
-    tags:
-      - databases
-      - ai
-      - programming
-      - python
-      - security
-      - devops
-  rss:
-    enabled: false
-    tier: "tier_1"
-    feeds:
-      - name: "Databricks Blog"
-        url: "https://www.databricks.com/feed"
-      - name: "Snowflake Blog"
-        url: "https://www.snowflake.com/feed/"
-      - name: "dbt Labs Blog"
-        url: "https://www.getdbt.com/blog/feed.xml"
-      - name: "Confluent Blog"
-        url: "https://www.confluent.io/rss.xml"
-      - name: "Google Cloud Blog"
-        url: "https://cloudblog.withgoogle.com/rss/"
-      - name: "AWS Big Data Blog"
-        url: "https://aws.amazon.com/blogs/big-data/feed/"
-      - name: "Microsoft Fabric Blog"
-        url: "https://blog.fabric.microsoft.com/en-us/blog/feed/"
-      - name: "Netflix TechBlog"
-        url: "https://netflixtechblog.com/feed"
-      - name: "Airbnb Engineering"
-        url: "https://medium.com/feed/airbnb-engineering"
-      - name: "Cloudflare Blog"
-        url: "https://blog.cloudflare.com/rss/"
-      - name: "GitHub Blog"
-        url: "https://github.blog/feed/"
-      - name: "Hugging Face Blog"
-        url: "https://huggingface.co/blog/feed.xml"
-      - name: "OpenAI News"
-        url: "https://openai.com/news/rss.xml"
-      - name: "Data Engineering Weekly"
-        url: "https://www.dataengineeringweekly.com/feed"
-      - name: "DuckDB Blog"
-        url: "https://duckdb.org/feed.xml"
-  github:
-    enabled: false
-    tier: "tier_2"
-    topics:
-      - data-engineering
-      - duckdb
-      - dbt
-      - apache-airflow
-      - machine-learning
-      - llm
-      - sql
-      - data-science
-  arxiv:
-    enabled: false
-    tier: "tier_1"
-    categories:
-      - cs.DB
-      - cs.LG
-      - cs.AI
-  hf_papers:
-    enabled: false
-    tier: "tier_1"
-  bluesky:
-    enabled: false
-    tier: "tier_3"
-    handles: []
-  x:
-    enabled: false
-    tier: "tier_3"
-    queries:
-      - "data engineering"
-      - "machine learning"
-      - "python data"
-    lookback_hours: 48
-    scroll_times: 5
-    scroll_pause: 1.5
 
 # Topic keywords live in seeds/topics.csv
 topics:

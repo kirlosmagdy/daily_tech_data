@@ -86,8 +86,6 @@ def canonicalize_url(url: str | None) -> str:
             return ""
         host = parts.netloc.lower().removeprefix("www.")
         path = re.sub(r"/+$", "", parts.path) or "/"
-        if host == "arxiv.org" and path.startswith("/abs/"):
-            path = re.sub(r"v\d+$", "", path)
         query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if k.lower() not in TRACKING_PARAMS])
         return urlunsplit(("https", host, path, query, ""))
     except Exception:
@@ -112,82 +110,7 @@ def is_english(title: str, snippet: str) -> bool:
 
 # Map a single raw item from a given source into the unified Silver schema dictionary.
 def map_raw_item(source: str, item: dict, collected_at: str, trust_weight: float, max_snippet: int, max_title: int = 140) -> dict:
-    if source == "hackernews":
-        url = item.get("url") or ""
-        title = item.get("title") or ""
-        snippet = item.get("story_text") or ""
-        item_id = str(item.get("objectID") or item.get("id") or "")
-        author = item.get("author") or ""
-        pub = parse_dt(item.get("created_at"))
-        score = int(item.get("points") or 0)
-        comments = int(item.get("num_comments") or 0)
-        tags = [t for t in (item.get("_tags") or []) if not t.startswith(("author_", "story_"))]
-    elif source == "devto":
-        url = item.get("canonical_url") or item.get("url") or ""
-        title = item.get("title") or ""
-        snippet = item.get("description") or ""
-        item_id = str(item.get("id") or "")
-        author = (item.get("user") or {}).get("username") or ""
-        pub = parse_dt(item.get("published_at") or item.get("created_at"))
-        score = int(item.get("public_reactions_count") or item.get("positive_reactions_count") or 0)
-        comments = int(item.get("comments_count") or 0)
-        tags = item.get("tag_list") if isinstance(item.get("tag_list"), list) else []
-    elif source == "lobsters":
-        url = item.get("url") or ""
-        title = item.get("title") or ""
-        snippet = item.get("description_plain") or item.get("description") or ""
-        item_id = str(item.get("short_id") or "")
-        author = item.get("submitter_user") if isinstance(item.get("submitter_user"), str) else (item.get("submitter_user") or {}).get("username", "")
-        pub = parse_dt(item.get("created_at"))
-        score = int(item.get("score") or 0)
-        comments = int(item.get("comment_count") or 0)
-        tags = item.get("tags") or []
-    elif source == "rss":
-        url = item.get("link") or ""
-        title = item.get("title") or ""
-        snippet = item.get("summary") or ""
-        item_id = str(item.get("id") or url)
-        author = item.get("author") or item.get("feed_name") or ""
-        pub = parse_dt(item.get("published_at"))
-        score = 0
-        comments = 0
-        tags = item.get("tags") or []
-    elif source == "github":
-        url = item.get("html_url") or ""
-        full_name = item.get("full_name") or ""
-        desc = item.get("description") or ""
-        title = f"{full_name}: {desc}" if desc else full_name
-        snippet = desc
-        item_id = str(item.get("id") or "")
-        author = item.get("owner_login") or (item.get("owner") or {}).get("login") or ""
-        pub = parse_dt(item.get("created_at") or item.get("pushed_at"))
-        score = int(item.get("stargazers_count") or 0)
-        comments = int(item.get("open_issues_count") or 0)
-        tags = item.get("topics") or ([] if not item.get("language") else [str(item.get("language")).lower()])
-    elif source == "arxiv":
-        url = item.get("id") or ""
-        title = item.get("title") or ""
-        snippet = item.get("summary") or ""
-        item_id = str(item.get("id") or "").split("/")[-1]
-        author = item.get("author") or ""
-        pub = parse_dt(item.get("published_at"))
-        score = 0
-        comments = 0
-        tags = item.get("tags") or []
-    elif source == "hf_papers":
-        paper = item.get("paper") or {}
-        pid = str(paper.get("id") or "")
-        url = f"https://arxiv.org/abs/{pid}" if pid else ""
-        title = paper.get("title") or item.get("title") or ""
-        snippet = paper.get("summary") or item.get("summary") or ""
-        item_id = pid
-        authors = paper.get("authors") or []
-        author = ", ".join((a.get("name") or "") for a in authors[:3] if isinstance(a, dict))
-        pub = parse_dt(paper.get("publishedAt") or item.get("publishedAt"))
-        score = int(paper.get("upvotes") or 0)
-        comments = int(item.get("numComments") or 0)
-        tags = ["ai", "arxiv"]
-    elif source == "medium":
+    if source == "medium":
         url = item.get("link") or ""
         title = item.get("title") or ""
         snippet = item.get("snippet") or ""
@@ -227,16 +150,6 @@ def map_raw_item(source: str, item: dict, collected_at: str, trust_weight: float
         score = int(item.get("score") or 0)
         comments = 0
         tags = ["reddit", item.get("subreddit", "")]
-    elif source == "x":
-        url = item.get("url") or ""
-        title = item.get("title") or item.get("text") or ""
-        snippet = item.get("text") or ""
-        item_id = str(item.get("id") or url)
-        author = item.get("author") or "X"
-        pub = parse_dt(item.get("published_at"))
-        score = 0
-        comments = 0
-        tags = ["x", item.get("query", "")]
     else:
         return {}
 
