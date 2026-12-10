@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 from connectors.common import cutoff_utc, now_utc
 from pipeline.config import load_config
-from pipeline.enrich import extract_topics_and_tools, load_tools_seed, load_topics_seed
 from pipeline.normalize import canonicalize_url, deduplicate_records, map_raw_item
 from connectors.devbytes import parse_article_page
 
@@ -98,44 +97,6 @@ def test_deduplicate_records_cross_source():
     assert deduped[0]["source"] == "hackernews"
     assert deduped[0]["source_score"] == 180
     assert set(deduped[0]["mentioned_in_sources"]) == {"devto", "hackernews"}
-
-
-# Verify topic and tool extraction identifies unambiguous tools and topics.
-def test_extract_topics_and_tools_match():
-    topics, tools = extract_topics_and_tools(
-        title="Building ELT pipelines with dbt and DuckDB on PostgreSQL",
-        snippet="How to model a star schema for analytics engineering.",
-        tags=["data-engineering"],
-        topic_rules=load_topics_seed(),
-        tool_rules=load_tools_seed(),
-    )
-    assert "data_engineering" in topics
-    assert "dbt" in tools
-    assert "DuckDB" in tools
-
-
-# Verify context-word rules block false positives for ambiguous tool names like Spark and Ray.
-def test_extract_tools_context_word_guard():
-    topic_rules = load_topics_seed()
-    tool_rules = load_tools_seed()
-    _, tools_false = extract_topics_and_tools(
-        title="A bright spark of creativity and a ray of sunshine",
-        snippet="General design thoughts about painting and photography.",
-        tags=[],
-        topic_rules=topic_rules,
-        tool_rules=tool_rules,
-    )
-    assert "Spark" not in tools_false
-    assert "Ray" not in tools_false
-
-    _, tools_true = extract_topics_and_tools(
-        title="Scaling Apache Spark streaming jobs with PySpark dataframe",
-        snippet="Distributed ETL pipeline tuning.",
-        tags=[],
-        topic_rules=topic_rules,
-        tool_rules=tool_rules,
-    )
-    assert "Spark" in tools_true
 
 
 # Verify UTC time utilities produce timezone-aware timestamps in the expected order.

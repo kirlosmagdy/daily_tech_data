@@ -1,11 +1,10 @@
 """T5: topic keyword cleanup — removed generics and regex renames."""
-from pipeline.enrich import load_topics_seed, extract_topics_and_tools
+from pipeline.enrich import load_topics_seed, extract_topics
 
 
-def _match(title: str, snippet: str = "") -> list[str]:
+def _match(title):
     topic_rules = load_topics_seed()
-    topics, _ = extract_topics_and_tools(title, snippet, [], topic_rules, [])
-    return topics
+    return extract_topics(title, "", [], topic_rules)
 
 
 def test_metrics_does_not_trigger_analytics():
