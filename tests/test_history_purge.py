@@ -4,7 +4,7 @@ from connectors.common import now_utc
 from pipeline import run
 
 
-# Build one Silver row with all 18 columns set to safe defaults.
+# Build one Silver row with all columns set to safe defaults.
 def _row(source: str, idx: int) -> dict:
     return {
         "source": source,
@@ -20,10 +20,7 @@ def _row(source: str, idx: int) -> dict:
         "source_tags": ["test"],
         "domain": "example.com",
         "topics": ["data_engineering"],
-        "tools_mentioned": [],
-        "sentiment": 0.0,
         "trust_weight": 0.6,
-        "rank_score": 0.0,
         "mentioned_in_sources": [source],
     }
 

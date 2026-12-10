@@ -96,7 +96,7 @@ def save_raw(result: dict, date_str: str | None = None) -> None:
 
 # Ensure list columns are actual Python lists (handles pandas/numpy NaNs and strings).
 def ensure_list_columns(row: dict) -> dict:
-    for list_col in ("source_tags", "topics", "tools_mentioned", "mentioned_in_sources"):
+    for list_col in ("source_tags", "topics", "mentioned_in_sources"):
         val = row.get(list_col)
         row[list_col] = list(val) if val is not None else []
     return row

@@ -26,8 +26,6 @@ models:
         description: "Cleaned plain-text title of the item."
         data_tests:
           - not_null
-      - name: sentiment
-        description: "VADER compound sentiment score ranging from -1.0 to 1.0."
 
   - name: gold_ranked_items
     description: "All Silver items scored with engagement percentile, trust weight, freshness decay, and cross-source bonus."
@@ -47,8 +45,6 @@ models:
         data_tests:
           - accepted_values:
               values: ["tier_1", "tier_2", "tier_3"]
-      - name: sentiment
-        description: "VADER compound sentiment score between -1.0 and 1.0."
       - name: rank_score
         description: "Composite ranking score combining engagement percentile, trust weight, freshness, and cross-source bonus."
         data_tests:

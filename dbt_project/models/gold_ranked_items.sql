@@ -46,8 +46,6 @@ SELECT
     source_tags,
     domain,
     topics,
-    tools_mentioned,
-    sentiment,
     trust_weight,
     mentioned_in_sources,
     ROUND(engagement_percentile, 4) AS engagement_percentile,

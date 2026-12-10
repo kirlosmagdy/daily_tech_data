@@ -17,8 +17,6 @@ SELECT
     source_tags,
     domain,
     topics,
-    tools_mentioned,
-    CAST(sentiment AS DOUBLE) AS sentiment,
     CAST(trust_weight AS DOUBLE) AS trust_weight,
     CASE
         WHEN trust_weight >= 0.95 THEN 'tier_1'
