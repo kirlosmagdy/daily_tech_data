@@ -8,20 +8,22 @@ def extract(cfg: dict) -> dict:
 
 ## Return Dictionary Schema
 
-Each connector must return a dictionary created via `connectors.common.make_result` containing these exact keys:
 
 | Key | Type | Description |
 |---|---|---|
-| `source` | `str` | Canonical source identifier (e.g., `"hackernews"`, `"arxiv"`, `"github"`). |
-| `status` | `str` | Execution outcome: `"ok"`, `"partial"`, or `"failed"`. |
+| `source` | `str` | Canonical source identifier (e.g., `"medium"`, `"reddit"`). |
+| `status` | `str` | Execution outcome (see Status Values below). |
 | `count` | `int` | Number of raw items returned in `items` (`len(items)`). |
 | `duration_s` | `float` | Wall-clock execution time in seconds, rounded to 2 decimals. |
-| `error` | `str \| None` | Error summary when `status` is `"partial"` or `"failed"`, otherwise `None`. |
+| `error` | `str \| None` | Error summary when `status` is not `"ok"`, otherwise `None`. |
 | `collected_at` | `str` | ISO-8601 UTC timestamp when extraction completed. |
 | `items` | `list[dict]` | List of source-specific raw item dictionaries. |
 
 ## Status Values
 
 * **`ok`**: All requests for the source succeeded without errors.
-* **`partial`**: Some sub-requests (e.g., individual RSS feeds or categories) failed, but at least one item was collected.
-* **`failed`**: Extraction failed completely or returned zero items due to an unhandled network/API error.
+* **`partial`**: Some sub-requests failed, but at least one item was returned.
+* **`degraded`**: A sub-request hit a hard limit (HTTP 403/429) or a required token was missing; items may be partial or empty.
+* **`failed`**: The source raised an error and returned no items.
+
+> `skipped` is reserved for future use; the current connectors do not return it.
