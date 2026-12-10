@@ -17,11 +17,6 @@ origins:
   reddit: [reddit.com, redd.it]
   medium: [medium.com, itnext.io, towardsai.net, dataengineerthings.org, netflixtechblog.com]
 
-ranking:
-  half_life_hours: 18
-  default_engagement_percentile: 0.7
-  cross_source_bonus_step: 0.15
-  cross_source_bonus_max: 0.45
 
 thresholds:
   min_title_length: 10
@@ -60,7 +55,7 @@ sources:
       - ai
       - python
     page_size: 25
-    max_requests_per_run: 4
+    max_requests_per_run: 3
     skip_title_prefixes: ["RT @", "RT "]
     skip_domains: ["youtube.com", "youtu.be"]
   devbytes:

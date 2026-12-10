@@ -1,70 +1,97 @@
+"""daily.dev connector: fetches recent posts from the public API."""
+from __future__ import annotations
+
 import os
-import time
-from urllib.parse import quote
+from typing import Any
 
 import requests
-from dotenv import load_dotenv
 
-from connectors.common import make_result, save_raw
-from pipeline.config import load_config
+from connectors.common import logger
+
 
 API_BASE = "https://api.daily.dev/public/v1"
+USER_AGENT = "daily-tech-data/1.0"
 
 
-# Keep only the fields needed by the shared pipeline schema.
-def map_post(post: dict) -> dict:
-    source = post.get("source") or {}
+def _headers(token: str) -> dict[str, str]:
     return {
-        "id": str(post.get("id") or ""),
-        "title": post.get("title") or "",
-        "url": post.get("url") or "",
-        "summary": (post.get("summary") or "")[:300],
-        "tags": post.get("tags") if isinstance(post.get("tags"), list) else [],
-        "author": source.get("name") or "",
-        "createdAt": post.get("createdAt"),
-        "numUpvotes": int(post.get("numUpvotes") or 0),
-        "numComments": int(post.get("numComments") or 0),
+        "Authorization": f"Bearer {token}",
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
     }
 
 
-# Fetch one popular feed and up to three configured tag feeds within the free monthly quota.
-def extract(cfg: dict) -> dict:
-    start = time.time()
-    load_dotenv()
-    token = os.getenv("DAILY_DEV_TOKEN", "").strip()
+def map_post(post: dict[str, Any]) -> dict[str, Any]:
+    """Map one API post to the raw-item shape used by the Silver layer."""
+    author = post.get("author")
+    author_name = author.get("name") if isinstance(author, dict) else None
+    return {
+        "id": str(post.get("id") or ""),
+        "source": "daily_dev",
+        "title": (post.get("title") or "").strip(),
+        "url": (post.get("url") or "").strip(),
+        "summary": (post.get("summary") or "").strip(),
+        "author": author_name,
+        "published_at": post.get("createdAt") or post.get("publishedAt"),
+    }
+
+
+def extract(config: dict[str, Any]) -> dict[str, Any]:
+    cfg = config.get("sources", {}).get("daily_dev", {})
+    token = os.environ.get("DAILY_DEV_TOKEN", "").strip()
     if not token:
-        result = make_result("daily_dev", "degraded", [], start, "DAILY_DEV_TOKEN is not set.")
-        result["requests_made"] = 0
-        print("[daily_dev] API requests=0; DAILY_DEV_TOKEN is not set.")
-        return result
+        return {
+            "source": "daily_dev",
+            "status": "degraded",
+            "count": 0,
+            "items": [],
+            "error": "DAILY_DEV_TOKEN not set",
+        }
 
-    source_cfg = cfg["sources"]["daily_dev"]
-    max_requests = min(max(int(source_cfg.get("max_requests_per_run", 4)), 1), 4)
-    page_size = min(max(int(source_cfg.get("page_size", 25)), 1), 50)
-    paths = ["feeds/popular"] + [
-        f"feeds/tag/{quote(str(tag), safe='')}" for tag in source_cfg.get("tags", [])
-    ]
-    paths = paths[:max_requests]
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+    tags = cfg.get("tags") or []
+    page_size = int(cfg.get("page_size", 25))
+    max_requests = int(cfg.get("max_requests_per_run", 3))
+    headers = _headers(token)
 
-    items, errors = [], []
+    items: list[dict[str, Any]] = []
+    errors: list[str] = []
     requests_made = 0
-    seen = set()
+    seen: set[str] = set()
     access_degraded = False
 
-    for path in paths:
+    for tag in tags:
+        if requests_made >= max_requests:
+            break
         requests_made += 1
         try:
             response = requests.get(
-                f"{API_BASE}/{path}",
+                f"{API_BASE}/posts",
                 headers=headers,
-                params={"limit": page_size},
+                params={"tag": tag, "limit": page_size},
                 timeout=20,
             )
+
+            # Surface the remaining monthly quota on every response.
+            remaining = response.headers.get("x-ratelimit-remaining")
+            if remaining is not None:
+                logger.info("daily.dev quota remaining: %s", remaining)
+
             if response.status_code in (401, 403, 429):
-                errors.append(f"{path}: HTTP {response.status_code}; stopping daily.dev requests.")
+                reason = f"HTTP {response.status_code}"
+                try:
+                    body = response.json()
+                    api_msg = body.get("message")
+                    if api_msg:
+                        reason += f" - {api_msg}"
+                except Exception:
+                    pass
+                retry_after = response.headers.get("retry-after")
+                if retry_after:
+                    reason += f" (retry-after: {retry_after}s)"
+                errors.append(f"{tag}: {reason}; stopping daily.dev requests.")
                 access_degraded = True
                 break
+
             response.raise_for_status()
             payload = response.json()
             posts = payload.get("data", [])
@@ -76,14 +103,21 @@ def extract(cfg: dict) -> dict:
                     seen.add(item["id"])
                     items.append(item)
         except (requests.RequestException, ValueError) as exc:
-            errors.append(f"{path}: {exc}")
+            errors.append(f"{tag}: {exc}")
 
-    status = "degraded" if access_degraded else ("ok" if items and not errors else ("partial" if items else "degraded"))
-    result = make_result("daily_dev", status, items, start, "; ".join(errors) if errors else None)
-    result["requests_made"] = requests_made
-    print(f"[daily_dev] API requests={requests_made}/{max_requests}, page_size={page_size}, items={len(items)}")
-    return result
+    if access_degraded:
+        status = "degraded"
+    elif items and not errors:
+        status = "ok"
+    elif items:
+        status = "partial"
+    else:
+        status = "degraded"
 
-
-if __name__ == "__main__":
-    save_raw(extract(load_config()))
+    return {
+        "source": "daily_dev",
+        "status": status,
+        "count": len(items),
+        "items": items,
+        "error": "; ".join(errors) if errors else None,
+    }
