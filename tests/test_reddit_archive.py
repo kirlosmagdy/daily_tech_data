@@ -117,3 +117,8 @@ def test_skip_rules():
     assert result["status"] == "ok"
     assert result["count"] == 1
     assert result["items"][0]["id"] == "keep"
+
+
+def test_plain_strips_markdown():
+    raw = "[Live demo](https://x.io) **bold** \\- item &amp; more"
+    assert reddit_archive._plain(raw) == "Live demo bold - item & more"

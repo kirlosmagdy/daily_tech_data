@@ -1,3 +1,5 @@
+import html
+import re
 import time
 from datetime import datetime, timezone
 
@@ -7,6 +9,15 @@ from connectors.common import USER_AGENT, cutoff_utc, make_result
 
 API_URL = "https://arctic-shift.photon-reddit.com/api/posts/search"
 FIELDS = "id,title,score,created_utc,num_comments,url,selftext,author,over_18"
+
+
+# Convert Reddit selftext from Markdown into plain text.
+def _plain(text: str) -> str:
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = html.unescape(text)
+    text = text.replace("**", "").replace("__", "")
+    text = re.sub(r"\\(.)", r"\1", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def _fetch(subreddit: str):
@@ -68,7 +79,7 @@ def _to_item(post: dict, subreddit: str, cutoff):
     return {
         "id": pid,
         "title": post.get("title") or "",
-        "text": post.get("selftext") or "",
+        "text": _plain(post.get("selftext") or ""),
         "url": f"https://www.reddit.com/r/{subreddit}/comments/{pid}/",
         "author": post.get("author") or "",
         "published_at": published.isoformat(),
