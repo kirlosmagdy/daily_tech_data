@@ -74,7 +74,7 @@ def test_two_subreddits_ok():
         )
 
 
-def test_one_subreddit_times_out_twice_partial():
+def test_one_subreddit_times_out_three_times_partial():
     def fake_get(url, params=None, **kwargs):
         if params["subreddit"] == "dataengineering":
             raise requests.Timeout("slow")
@@ -82,14 +82,21 @@ def test_one_subreddit_times_out_twice_partial():
 
     with patch(
         "connectors.reddit_archive.requests.get", side_effect=fake_get
-    ), patch("connectors.reddit_archive.time.sleep"):
+    ) as mock_get, patch("connectors.reddit_archive.time.sleep") as mock_sleep:
         result = reddit_archive.extract(_cfg())
 
     assert result["status"] == "partial"
     assert result["count"] == 1
     assert result["items"][0]["id"] == "b1"
 
+    # 3 attempts for the failing subreddit + 1 successful call for the other.
+    assert mock_get.call_count == 4
+    # 5 s then 10 s between the three attempts (extract() also sleeps 2 s between subs).
+    sleeps = [c.args[0] for c in mock_sleep.call_args_list]
+    assert 5 in sleeps and 10 in sleeps
 
+
+    
 def test_every_request_fails():
     with patch(
         "connectors.reddit_archive.requests.get",

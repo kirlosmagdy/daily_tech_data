@@ -30,14 +30,14 @@ def _fetch(subreddit: str):
     }
     headers = {"User-Agent": USER_AGENT}
 
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             resp = requests.get(
                 API_URL, params=params, headers=headers, timeout=20
             )
             if resp.status_code == 422 or 500 <= resp.status_code < 600:
-                if attempt == 0:
-                    time.sleep(5)
+                if attempt < 2:
+                    time.sleep(5 if attempt == 0 else 10)
                     continue
                 resp.raise_for_status()
 
@@ -45,13 +45,13 @@ def _fetch(subreddit: str):
             return (resp.json().get("data") or []), None
 
         except requests.Timeout:
-            if attempt == 0:
-                time.sleep(5)
+            if attempt < 2:
+                time.sleep(5 if attempt == 0 else 10)
                 continue
             return [], "timeout"
         except requests.ConnectionError:
-            if attempt == 0:
-                time.sleep(5)
+            if attempt < 2:
+                time.sleep(5 if attempt == 0 else 10)
                 continue
             return [], "connection error"
         except Exception as exc:
