@@ -42,7 +42,7 @@ def clean_text(raw: str | None, max_len: int | None = None) -> str:
     return text[:max_len].strip() if max_len else text
 
 
-# Shorten a title to max_len by cutting at a word boundary; add "â€¦" only when shortened (plan T4).
+# Shorten a title to max_len by cutting at a word boundary; add "…" only when shortened (plan T4).
 def shorten_title(title: str | None, max_len: int = 140) -> str:
     if not title or len(title) <= max_len:
         return title or ""
@@ -51,7 +51,7 @@ def shorten_title(title: str | None, max_len: int = 140) -> str:
     if last_space > 0:
         cut = cut[:last_space]
     cut = cut.rstrip(" .,;:!?")
-    return cut + "â€¦"
+    return cut + "…"
 
 
 # Clean a snippet: strip HTML, remove Medium/Unsplash boilerplate, drop junk, cut at a word boundary (plan T4).
@@ -59,7 +59,7 @@ def clean_snippet(text: str | None, max_len: int = 300) -> str:
     if not text:
         return ""
     text = clean_text(text)
-    text = re.sub(r"Continue reading on .{1,60}?Â»", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"Continue reading on .{1,60}?»", "", text, flags=re.IGNORECASE)
     text = re.sub(r"Not a Medium member\?.*$", "", text, flags=re.IGNORECASE)
     text = re.sub(r"Photo by .{1,80}? on Unsplash", "", text, flags=re.IGNORECASE)
     text = re.sub(r"\s+", " ", text).strip()
