@@ -185,6 +185,7 @@ def notify_run(previous_urls: set[str] | None = None) -> bool:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Send Telegram notification for the latest run.")
     parser.parse_args()
-    ok = notify_run()
-    # The run should not fail just because Telegram failed to send.
+    notify_run()
+     # The run should not fail just because Telegram failed to send.
     raise SystemExit(0)
+

@@ -1,3 +1,7 @@
+-- Ranking constants (config.yaml no longer holds them):
+-- half-life = 18 h; cross-source bonus = +0.15 per extra source (max +0.45);
+-- neutral engagement percentile = 0.7 for medium and devbytes.
+
 -- Compute rank_score using engagement percentile, trust weight, 18h freshness decay, and cross-source bonus.
 WITH base AS (
     SELECT

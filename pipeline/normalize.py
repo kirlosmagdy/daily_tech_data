@@ -192,7 +192,7 @@ def deduplicate_records(records: list[dict]) -> list[dict]:
         grouped.setdefault(rec["canonical_url"], []).append(rec)
 
     deduped = []
-    for canon_url, group in grouped.items():
+    for group in grouped.values():
         group.sort(key=lambda r: (r["trust_weight"], r["source_score"], r["published_at"]), reverse=True)
         winner = dict(group[0])
         sources = sorted({s for r in group for s in r.get("mentioned_in_sources", [r["source"]])})

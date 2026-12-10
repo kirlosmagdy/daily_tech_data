@@ -78,7 +78,7 @@ def run_pipeline(skip_extract: bool = False) -> None:
     print("3/6 Running Silver normalization & deduplication...")
     run_normalize()
 
-    print("4/6 Running Silver enrichment (topics, tools, VADER sentiment)...")
+    print("4/6 Running Silver enrichment (topic tagging)...")
     run_enrich(sample_size=5)
 
     print("5/6 Running Gold layer (dbt build)...")
