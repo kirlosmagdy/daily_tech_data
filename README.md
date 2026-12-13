@@ -1,6 +1,5 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:f5b700,100:0b0b0d&height=220&section=header&text=Daily%20Tech%20%26%20Data%20Pulse&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=An%20automated%20data%20engineering%20pipeline%20%C2%B7%20%240%20to%20run&descSize=18&descAlignY=58" alt="Daily Tech & Data Pulse" width="100%"/>
 
 ### One feed for data engineering, AI and cloud, collected, cleaned, ranked and published automatically every morning.
 
